@@ -5,7 +5,7 @@ import { join } from "node:path";
  *  survive a restart. One JSON file per area under CONTENT_DIR (default ./.data). Writes are batched: every change
  *  in the same request is flushed together a moment later. The Go API and Postgres replace this. */
 
-export const DATA_DIR = process.env.CONTENT_DIR ?? join(process.cwd(), ".data");
+export const DATA_DIR = process.env.CONTENT_DIR || join(process.cwd(), ".data");
 
 export function loadJson<T>(name: string): T | null {
   try { return JSON.parse(readFileSync(join(DATA_DIR, `${name}.json`), "utf8")) as T; } catch { return null; }

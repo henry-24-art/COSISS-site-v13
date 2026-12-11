@@ -12,7 +12,7 @@ import type { Announcement, CalendarDay, MediaItem, NewsPost } from "./types";
 
 type Content = { news: NewsPost[]; announcements: Announcement[]; events: EventRecord[]; dates: CalendarDay[]; media: MediaItem[] };
 
-const DIR = process.env.CONTENT_DIR ?? join(process.cwd(), ".data");
+const DIR = process.env.CONTENT_DIR || join(process.cwd(), ".data");
 const FILE = join(DIR, "content.json");
 export const MEDIA_DIR = join(DIR, "media");
 

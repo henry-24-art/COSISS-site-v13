@@ -5,7 +5,7 @@ import { NewsForm } from "../../../../components/admin/content-forms";
 import { saveNewsAction } from "../../content-actions";
 
 export default async function NewArticle() {
-  await requireAdmin("/admin/news/new", "content.edit");
+  await requireAdmin("/admin/news/new", "news.manage");
   return (
     <div className="max-w-3xl space-y-8">
       <PageHeader crumbs={[{ href: "/admin/news", label: "News" }]} title="New article" />

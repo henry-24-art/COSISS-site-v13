@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { DATE_KINDS, type CalendarDay } from "../../lib/content/types";
-import type { SampleEvent } from "../../lib/auth/sample-data";
+import type { EventRecord } from "../../lib/auth/user";
 
 /** Month view of events and key dates (EVT-01). A grid on wide screens, an agenda list on phones.
  *  Navigation is plain links (?m=YYYY-MM), so a month can be bookmarked. */
@@ -21,7 +21,7 @@ function shift(month: string, by: number) {
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`;
 }
 
-function expand(events: SampleEvent[], dates: CalendarDay[], eventHref: (e: SampleEvent) => string): Entry[] {
+function expand(events: EventRecord[], dates: CalendarDay[], eventHref: (e: EventRecord) => string): Entry[] {
   const out: Entry[] = events.map((e) => ({ id: e.id, date: e.date.slice(0, 10), title: e.title, kind: "event" as const, href: eventHref(e), time: e.date.slice(11, 16) }));
   for (const d of dates) {
     const end = d.endDate && d.endDate > d.date ? d.endDate : d.date;
@@ -38,7 +38,7 @@ const TONE: Record<Entry["kind"], string> = {
 };
 
 export function MonthCalendar({ month, today, events, dates, base, eventHref }: {
-  month: string; today: string; events: SampleEvent[]; dates: CalendarDay[]; base: string; eventHref: (e: SampleEvent) => string;
+  month: string; today: string; events: EventRecord[]; dates: CalendarDay[]; base: string; eventHref: (e: EventRecord) => string;
 }) {
   const [y, m] = month.split("-").map(Number);
   const first = new Date(Date.UTC(y, m - 1, 1));

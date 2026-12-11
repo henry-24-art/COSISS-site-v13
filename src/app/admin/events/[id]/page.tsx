@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "../../../../lib/auth/dal";
-import { bookingsForEvent, eventById, eventStats, userById } from "../../../../lib/demo/db";
+import { bookingsForEvent, eventById, eventStats, userById } from "../../../../lib/data/db";
 import { content, mediaById } from "../../../../lib/content/store";
 import { mediaUrl } from "../../../../lib/content/types";
 import { day, mwk, pct, toDate } from "../../../../lib/format";

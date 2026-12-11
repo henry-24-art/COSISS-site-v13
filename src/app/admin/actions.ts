@@ -6,7 +6,8 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "../../lib/auth/dal";
 import { describeDevice, record } from "../../lib/auth/store";
 import { localStamp } from "../../lib/format";
-import { db, nextTicketRef, settleInvoice, userById, voidInvoice, type Channel } from "../../lib/demo/db";
+import { db, nextTicketRef, saveRecords, settleInvoice, userById, voidInvoice, type Channel } from "../../lib/data/db";
+import { ROLE_LABEL, STAFF_ROLES, type RoleId } from "../../lib/auth/permissions";
 
 async function who() {
   const h = await headers();
@@ -47,4 +48,32 @@ export async function recordTicketPaymentAction(bookingId: string, formData: For
   record({ userId: admin.id, who: admin.name, action: "ticket_payment_recorded", ...(await who()), detail: `${u.name}, ${ev.title}: ${channel}, MWK ${b.price}` });
   revalidatePath("/", "layout");
   redirect(`/admin/events/${ev.id}?tab=bookings&done=ticket-paid`);
+}
+
+/** Staff roles are given here (ACL-02). Member and Registered come from the membership itself, so they aren't edited.
+ *  Only a super admin can give or take Super admin, and the last super admin can't be removed. Takes effect at once. */
+
+export async function setRolesAction(userId: string, formData: FormData) {
+  const admin = await requireAdmin(`/admin/members/${userId}`, "users.manage");
+  const u = userById(userId);
+  if (!u) redirect("/admin/members");
+  const isSuper = admin.roles.includes("super_admin");
+  const wanted = STAFF_ROLES.filter((r) => formData.getAll("roles").includes(r));
+  const isStaff = (r: RoleId) => (STAFF_ROLES as readonly RoleId[]).includes(r);
+  const next = new Set(u.roles.filter((r) => !isStaff(r)));
+  for (const r of STAFF_ROLES) {
+    const had = u.roles.includes(r);
+    const keep = r === "super_admin" && !isSuper ? had : wanted.includes(r);
+    if (keep) next.add(r);
+  }
+  if (u.roles.includes("super_admin") && !next.has("super_admin") && db.users.filter((x) => x.roles.includes("super_admin")).length === 1) {
+    redirect(`/admin/members/${userId}?tab=roles&error=last-super`);
+  }
+  const before = u.roles.filter(isStaff);
+  u.roles = [...next];
+  const after = u.roles.filter(isStaff);
+  record({ userId: admin.id, who: admin.name, action: "roles_changed", ...(await who()), detail: `${u.name}: ${before.map((r) => ROLE_LABEL[r]).join(", ") || "no staff role"} to ${after.map((r) => ROLE_LABEL[r]).join(", ") || "no staff role"}` });
+  saveRecords();
+  revalidatePath("/", "layout");
+  redirect(`/admin/members/${userId}?tab=roles&done=roles`);
 }

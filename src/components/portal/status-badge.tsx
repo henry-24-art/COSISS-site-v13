@@ -1,5 +1,5 @@
 import { AlertTriangle, BadgeCheck, Clock, GraduationCap, Hourglass, MinusCircle, XCircle } from "lucide-react";
-import type { MembershipState } from "../../lib/auth/sample-data";
+import type { MembershipState } from "../../lib/auth/user";
 
 const MAP: Record<MembershipState, { label: string; cls: string; Icon: typeof BadgeCheck }> = {
   active: { label: "Active", cls: "text-emerald-800", Icon: BadgeCheck },

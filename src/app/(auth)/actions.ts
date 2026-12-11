@@ -2,11 +2,12 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { signInSchema, signUpSchema, resetSchema, normaliseIdentifier, normaliseRegNo } from "../../lib/auth/schemas";
-import { db, createUser } from "../../lib/demo/db";
+import { signInSchema, signUpSchema, resetSchema, setupSchema, normaliseIdentifier, normaliseRegNo, type SetupValues } from "../../lib/auth/schemas";
+import { db, createUser } from "../../lib/data/db";
 import { banActive, findUser, getCurrentUser, verifyPassword } from "../../lib/auth/dal";
 import { createSession, destroySession } from "../../lib/auth/session";
 import { issueVerification } from "../../lib/auth/verify";
+import { codeMatches, needsSetup } from "../../lib/auth/setup";
 import { siteOrigin } from "../../lib/site-origin";
 import { bumpSessionVersion, checkLimit, clearFailures, describeDevice, noteFailure, record, sessionVersion } from "../../lib/auth/store";
 import { permissionsFor } from "../../lib/auth/permissions";
@@ -141,4 +142,23 @@ export async function requestPasswordReset(values: unknown): Promise<{ status: "
     record({ userId: user?.id ?? null, who: user?.name ?? parsed.data.identifier, action: "password_reset_requested", ip, device, detail: user ? "Reset email requested" : "No such account" });
   }
   return { status: "ok" };
+}
+
+export type SetupResult = { status: "ok"; to: string } | { status: "error"; message: string; field?: keyof SetupValues };
+
+/** Creates the first super admin (see lib/auth/setup.ts). Refused once one exists. */
+export async function createFirstAdmin(values: SetupValues): Promise<SetupResult> {
+  const { ip, device } = await requestInfo();
+  if (!needsSetup()) return { status: "error", message: "Setup is already done. Sign in instead." };
+  const limit = checkLimit([`setup:${ip}`]);
+  if (limit.blocked) return { status: "error", message: `Too many attempts. Please wait ${limit.retryMinutes} minutes and try again.` };
+  const parsed = setupSchema.safeParse(values);
+  if (!parsed.success) { const i = parsed.error.issues[0]; return { status: "error", message: i.message, field: i.path[0] as keyof SetupValues }; }
+  const v = parsed.data;
+  if (!codeMatches(v.code)) { noteFailure([`setup:${ip}`]); return { status: "error", field: "code", message: "That code doesn't match the one in the server log." }; }
+  const user = createUser({ name: v.name, username: v.username.toLowerCase(), email: v.email, password: v.password, roles: ["super_admin"], emailVerified: true, associate: true });
+  record({ userId: user.id, who: user.name, action: "sign_up", ip, device, detail: "First super admin, created at /setup" });
+  await createSession(user.id, sessionVersion(user.id));
+  record({ userId: user.id, who: user.name, action: "sign_in", ip, device });
+  return { status: "ok", to: "/admin" };
 }

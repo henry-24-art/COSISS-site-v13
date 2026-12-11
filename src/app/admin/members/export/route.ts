@@ -1,8 +1,8 @@
 import { headers } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentUser } from "../../../../lib/auth/dal";
-import { filterRegister } from "../../../../lib/demo/reports";
-import { outstandingFor } from "../../../../lib/demo/db";
+import { filterRegister } from "../../../../lib/data/reports";
+import { outstandingFor } from "../../../../lib/data/db";
 import { describeDevice, record } from "../../../../lib/auth/store";
 import { toCsv } from "../../../../lib/csv";
 

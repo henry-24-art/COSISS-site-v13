@@ -1,5 +1,5 @@
 import { requireUser } from "../../../lib/auth/dal";
-import { invoicesFor, paymentsFor, userById } from "../../../lib/demo/db";
+import { invoicesFor, paymentsFor, userById } from "../../../lib/data/db";
 import { day, dayTime, mwk } from "../../../lib/format";
 import { DataTable, EmptyState, PageHeader, Panel, PayStatus, Pill } from "../../../components/dash/ui";
 import { Notice } from "../../../components/portal/notice";

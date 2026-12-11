@@ -1,6 +1,6 @@
 import { requireAdmin } from "../../../lib/auth/dal";
-import { db, eventStats } from "../../../lib/demo/db";
-import { STATE_COLOR, STATE_LABEL, countBy, membershipCounts, newMembersByMonth, register } from "../../../lib/demo/reports";
+import { db, eventStats } from "../../../lib/data/db";
+import { STATE_COLOR, STATE_LABEL, countBy, membershipCounts, newMembersByMonth, register } from "../../../lib/data/reports";
 import { mwk, pct } from "../../../lib/format";
 import { BarList, ColumnChart, DataTable, PageHeader, Panel, StatCard } from "../../../components/dash/ui";
 
@@ -20,7 +20,7 @@ export default async function AnalyticsPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Active members" value={c.active + c.renewal_due} tone="green" />
         <StatCard label="Renewal rate" value={pct(renewed, lastYear.length)} hint={`${renewed} of ${lastYear.length} members from earlier years renewed`} tone="blue" />
-        <StatCard label="In grace or lapsed" value={c.grace + c.lapsed} hint="Worth a reminder" tone="gold" />
+        <StatCard label="In grace or lapsed" value={c.grace + c.lapsed} hint={c.grace + c.lapsed ? "Worth a reminder" : undefined} tone="gold" />
         <StatCard label="Alumni" value={c.alumni} />
       </div>
       <div className="grid gap-5 xl:grid-cols-2">
@@ -29,13 +29,13 @@ export default async function AnalyticsPage() {
         <Panel title="Active members by programme"><BarList label="Active members by programme" items={countBy(members, (u) => u.programme.replace("BSc ", "").replace(" (ODL)", ""))} /></Panel>
         <Panel title="Active members by year of study"><BarList label="Active members by year of study" items={countBy(members, (u) => (u.yearOfStudy ? `Year ${u.yearOfStudy}` : "Not set")).sort((a, b) => a.label.localeCompare(b.label))} /></Panel>
       </div>
-      <section aria-labelledby="ev" className="space-y-3">
-        <h2 id="ev" className="font-bold">Events</h2>
-        <DataTable caption="Event analytics" head={["Event", "Booked", "Fill rate", "Applications", "Attendance", ...(money ? ["Income"] : [])]} minWidth={720}>
+      <Panel title="Events">
+        <DataTable caption="Event analytics" head={["Event", "Booked", "Fill rate", "Applications", "Attendance", ...(money ? ["Income"] : [])]} minWidth={720}
+          empty={events.length === 0 ? <p className="py-6 text-sm text-muted-foreground">No events published yet.</p> : undefined}>
           {events.map((e) => { const s = eventStats(e.id); return (
             <tr key={e.id}><td className="p-3 font-semibold">{e.title}</td><td className="p-3 tabular-nums">{s.confirmed}</td><td className="p-3 tabular-nums">{pct(s.confirmed, e.capacity)}</td><td className="p-3 tabular-nums">{s.applied}</td><td className="p-3 tabular-nums">{e.status === "past" ? pct(s.checkedIn, s.confirmed) : "Not yet"}</td>{money && <td className="p-3 tabular-nums">{mwk(s.income)}</td>}</tr>); })}
         </DataTable>
-      </section>
+      </Panel>
     </div>
   );
 }

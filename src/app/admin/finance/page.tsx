@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AlertTriangle, Banknote, Download, HandCoins, Hourglass, Undo2 } from "lucide-react";
 import { requireAdmin } from "../../../lib/auth/dal";
-import { PERIOD_LABEL, filterPayments, financeSummary, incomeByMonth, type Period } from "../../../lib/demo/reports";
+import { PERIOD_LABEL, filterPayments, financeSummary, incomeByMonth, type Period } from "../../../lib/data/reports";
 import { dayTime, mwk, pct } from "../../../lib/format";
 import { BarList, ColumnChart, DataTable, PageHeader, Panel, PayStatus, StatCard, btn } from "../../../components/dash/ui";
 import { PageSkeleton } from "../../../components/portal/skeleton";

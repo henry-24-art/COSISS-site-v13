@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { CalendarDays, CalendarRange, CircleUserRound, Gift, Home, LayoutDashboard, Receipt, ShieldCheck, ShieldEllipsis, Ticket } from "lucide-react";
 import { requireUser } from "../../lib/auth/dal";
-import { isLocked, outstandingFor } from "../../lib/demo/db";
+import { portalName } from "../../lib/auth/permissions";
+import { isLocked, outstandingFor } from "../../lib/data/db";
 import { DashSidebar, type SideGroup } from "../dash/sidebar";
 import { SignOutButton } from "./sign-out-button";
 import { StatusBadge } from "./status-badge";
@@ -37,7 +38,7 @@ export async function AccountFrame({ children }: { children: React.ReactNode }) 
             <p className="truncate font-semibold">{user.name}</p>
             <div className="mt-1.5"><StatusBadge state={user.membership.state} /></div>
           </div>
-          {isAdmin && <Link href="/admin" className="flex items-center gap-2 px-3 py-2 font-semibold text-foreground/75 hover:text-primary"><ShieldCheck className="size-4" aria-hidden="true" /> Admin console</Link>}
+          {isAdmin && <Link href="/admin" className="flex items-center gap-2 px-3 py-2 font-semibold text-foreground/75 hover:text-primary"><ShieldCheck className="size-4" aria-hidden="true" /> {portalName(user.roles)}</Link>}
           <Link href="/home" className="flex items-center gap-2 px-3 py-2 font-semibold text-foreground/75 hover:text-primary"><Home className="size-4" aria-hidden="true" /> Back to the website</Link>
           <SignOutButton className="w-full text-foreground/75" />
         </div>

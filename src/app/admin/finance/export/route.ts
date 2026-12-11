@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentUser } from "../../../../lib/auth/dal";
 import { describeDevice, record } from "../../../../lib/auth/store";
-import { PERIOD_LABEL, filterPayments, type Period } from "../../../../lib/demo/reports";
+import { PERIOD_LABEL, filterPayments, type Period } from "../../../../lib/data/reports";
 import { toCsv } from "../../../../lib/csv";
 
 /** FIN-02: export exactly the filtered payments; the export is audited. */

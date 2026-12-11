@@ -1,6 +1,6 @@
 import { KeyRound } from "lucide-react";
 import { requireUser } from "../../../lib/auth/dal";
-import { profileGaps, userById } from "../../../lib/demo/db";
+import { profileGaps, userById } from "../../../lib/data/db";
 import { day } from "../../../lib/format";
 import { PageHeader, Panel, btn } from "../../../components/dash/ui";
 import { Notice } from "../../../components/portal/notice";

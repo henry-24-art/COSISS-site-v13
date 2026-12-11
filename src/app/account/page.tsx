@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "../../lib/auth/dal";
-import { MEMBERSHIP_FEE, MEMBERSHIP_YEAR, bookingsFor, eventById, invoicesFor, memberLike, outstandingFor, profileGaps, userById } from "../../lib/demo/db";
-import { latestNews, localNow, mediaById, upcomingDates, upcomingEvents } from "../../lib/content/store";
+import { MEMBERSHIP_FEE, MEMBERSHIP_YEAR, bookingsFor, eventById, invoicesFor, memberLike, outstandingFor, profileGaps, userById } from "../../lib/data/db";
+import { activeAnnouncements, latestNews, localNow, mediaById, upcomingDates, upcomingEvents } from "../../lib/content/store";
 import { DATE_KINDS, NEWS_CATEGORIES, mediaUrl } from "../../lib/content/types";
 import { day, daysUntil, mwk, shortDay } from "../../lib/format";
 import { DateTile, EmptyState, PageHeader, Panel, PanelLink, StatCard, btn } from "../../components/dash/ui";
@@ -33,6 +33,7 @@ export default async function AccountPage({ searchParams }: { searchParams: SP }
   const events = upcomingEvents(now).slice(0, 4);
   const dates = upcomingDates(true, now).slice(0, 5);
   const news = latestNews(3);
+  const notices = activeAnnouncements(true, now).slice(0, 4);
   const paidYears = invoicesFor(u.id).filter((i) => i.status === "paid" && i.kind === "membership").length;
   const first = u.name.split(" ")[0];
 
@@ -68,6 +69,21 @@ export default async function AccountPage({ searchParams }: { searchParams: SP }
       )}
 
       <PageHeader title={`Welcome, ${first}`} description={intro[state]} />
+
+      {notices.length > 0 && (
+        <section aria-labelledby="ann" className="border-l-[3px] border-accent pl-5">
+          <h2 id="ann" className="text-sm font-bold text-primary">Announcements</h2>
+          <ul className="mt-2 space-y-4">
+            {notices.map((a) => (
+              <li key={a.id}>
+                <p className="font-semibold">{a.title}</p>
+                <p className="max-w-prose whitespace-pre-line text-foreground/85">{a.body}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{a.publishedAt ? day(a.publishedAt) : ""}, {a.author}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="mem" className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-center">
         <div>

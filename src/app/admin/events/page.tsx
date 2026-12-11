@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireAdmin } from "../../../lib/auth/dal";
-import { db, eventStats } from "../../../lib/demo/db";
+import { db, eventStats } from "../../../lib/data/db";
 import { day, mwk, pct } from "../../../lib/format";
 import { DataTable, EmptyState, PageHeader, Pill, btn } from "../../../components/dash/ui";
 import { Notice } from "../../../components/portal/notice";

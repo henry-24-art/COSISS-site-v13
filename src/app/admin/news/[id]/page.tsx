@@ -14,7 +14,7 @@ export default function EditArticle(props: Props) {
 }
 
 async function Edit({ params }: Props) {
-  await requireAdmin("/admin/news", "content.edit");
+  await requireAdmin("/admin/news", "news.manage");
   const { id } = await params;
   const post = content().news.find((p) => p.id === id);
   if (!post) notFound();

@@ -13,6 +13,14 @@ export type PublishState = "draft" | "published";
 export type MediaItem = {
   id: string; alt: string; width: number; height: number; bytes: number;
   original: string; uploadedAt: string; uploadedBy: string;
+  /** Shown in the public photo gallery, with an optional caption. */
+  gallery?: boolean; caption?: string;
+};
+
+/** A short notice from the publicity secretary. Shows until it expires (or for good when there is no end date). */
+export type Announcement = {
+  id: string; title: string; body: string; audience: Audience; status: PublishState;
+  publishedAt: string | null; expires: string | null; updatedAt: string; author: string;
 };
 
 export type NewsPost = {

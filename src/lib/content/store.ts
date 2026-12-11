@@ -2,15 +2,15 @@ import { mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync, existsS
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
-import type { SampleEvent } from "../auth/sample-data";
+import type { EventRecord } from "../auth/user";
 import { localStamp } from "../format";
-import type { CalendarDay, MediaItem, NewsPost } from "./types";
+import type { Announcement, CalendarDay, MediaItem, NewsPost } from "./types";
 
 /** Content store for news, events, calendar days and the media library.
  *  Kept on local disk, as the TRD (section 3.5) plans for production: one JSON file plus a folder of images under
  *  CONTENT_DIR (default ./.data). It starts empty: nothing appears on the site or in the portal until an admin publishes it. */
 
-type Content = { news: NewsPost[]; events: SampleEvent[]; dates: CalendarDay[]; media: MediaItem[] };
+type Content = { news: NewsPost[]; announcements: Announcement[]; events: EventRecord[]; dates: CalendarDay[]; media: MediaItem[] };
 
 const DIR = process.env.CONTENT_DIR ?? join(process.cwd(), ".data");
 const FILE = join(DIR, "content.json");
@@ -21,9 +21,9 @@ const g = globalThis as unknown as { __cosissContent?: Content };
 function load(): Content {
   try {
     const raw = JSON.parse(readFileSync(FILE, "utf8")) as Partial<Content>;
-    return { news: raw.news ?? [], events: raw.events ?? [], dates: raw.dates ?? [], media: raw.media ?? [] };
+    return { news: raw.news ?? [], announcements: raw.announcements ?? [], events: raw.events ?? [], dates: raw.dates ?? [], media: raw.media ?? [] };
   } catch {
-    return { news: [], events: [], dates: [], media: [] };
+    return { news: [], announcements: [], events: [], dates: [], media: [] };
   }
 }
 
@@ -69,10 +69,10 @@ export async function saveUpload(file: File, alt: string, by: string): Promise<M
   return item;
 }
 
-export function updateMedia(id: string, alt: string) {
+export function updateMedia(id: string, patch: Pick<MediaItem, "alt" | "gallery" | "caption">) {
   const m = content().media.find((x) => x.id === id);
   if (!m) return null;
-  m.alt = alt; save();
+  Object.assign(m, patch); save();
   return m;
 }
 
@@ -121,19 +121,51 @@ export function deleteNews(id: string) {
   return true;
 }
 
+/* ---------------- announcements ---------------- */
+
+export function saveAnnouncement(input: Omit<Announcement, "id" | "publishedAt" | "updatedAt">, id?: string) {
+  const c = content();
+  const existing = id ? c.announcements.find((a) => a.id === id) : undefined;
+  if (existing) {
+    Object.assign(existing, input, { updatedAt: now(), publishedAt: input.status === "published" ? existing.publishedAt ?? now() : existing.publishedAt });
+    save();
+    return existing;
+  }
+  const a: Announcement = { ...input, id: `a${shortId()}`, updatedAt: now(), publishedAt: input.status === "published" ? now() : null };
+  c.announcements.unshift(a);
+  save();
+  return a;
+}
+
+export function deleteAnnouncement(id: string) {
+  const c = content();
+  const i = c.announcements.findIndex((a) => a.id === id);
+  if (i < 0) return false;
+  c.announcements.splice(i, 1); save();
+  return true;
+}
+
+/** Published and not yet expired, newest first. */
+export function activeAnnouncements(includeMembers: boolean, now = localNow()) {
+  const today = now.slice(0, 10);
+  return content().announcements
+    .filter((a) => a.status === "published" && (includeMembers || a.audience === "public") && (!a.expires || a.expires >= today))
+    .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
+}
+
 /* ---------------- events (EVT-02, EVT-07) ---------------- */
 
-export function saveEvent(input: Omit<SampleEvent, "id" | "updatedAt">, id?: string) {
+export function saveEvent(input: Omit<EventRecord, "id" | "updatedAt">, id?: string) {
   const c = content();
   const existing = id ? c.events.find((e) => e.id === id) : undefined;
   if (existing) { Object.assign(existing, input, { updatedAt: now() }); save(); return existing; }
-  const ev: SampleEvent = { ...input, id: `e${shortId()}`, updatedAt: now() };
+  const ev: EventRecord = { ...input, id: `e${shortId()}`, updatedAt: now() };
   c.events.unshift(ev);
   save();
   return ev;
 }
 
-export function setEventStatus(id: string, status: SampleEvent["status"]) {
+export function setEventStatus(id: string, status: EventRecord["status"]) {
   const ev = content().events.find((e) => e.id === id);
   if (!ev) return null;
   ev.status = status; ev.updatedAt = now(); save();

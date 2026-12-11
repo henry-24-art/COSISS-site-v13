@@ -75,7 +75,7 @@ export function DashSidebar({ groups, tone, title, root, footer }: { groups: Sid
 
   const brand = (
     <Link href="/home" className="flex items-center gap-2.5 px-3 py-2">
-      <LogoMark size={30} /> <span className="font-display text-lg font-extrabold">COSISS <span className="font-sans text-sm font-semibold text-muted-foreground">{title}</span></span>
+      <LogoMark size={30} /> <span className="whitespace-nowrap font-display text-lg font-extrabold">COSISS <span className="font-sans text-[0.8rem] font-semibold text-muted-foreground">{title}</span></span>
     </Link>
   );
 

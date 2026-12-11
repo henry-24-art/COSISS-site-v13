@@ -13,7 +13,7 @@ type SP = Promise<{ [k: string]: string | string[] | undefined }>;
 
 /** Calendar days (EVT-01): exams, breaks, meetings and deadlines next to the events, for the website and the portal. */
 export default async function CalendarAdmin({ searchParams }: { searchParams: SP }) {
-  await requireAdmin("/admin/calendar", "content.edit");
+  await requireAdmin("/admin/calendar", "calendar.manage");
   const sp = await searchParams;
   const today = localNow().slice(0, 10);
   const month = monthFrom(sp.m, today);

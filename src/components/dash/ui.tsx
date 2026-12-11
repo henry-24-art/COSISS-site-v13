@@ -72,6 +72,7 @@ export function BarList({ items, format = (n: number) => n.toLocaleString("en-GB
   items: { label: string; value: number; color?: string }[]; format?: (n: number) => string; label: string;
 }) {
   const max = Math.max(1, ...items.map((i) => i.value));
+  if (items.every((i) => i.value === 0)) return <p className="text-sm text-muted-foreground">Nothing recorded yet.</p>;
   return (
     <ul aria-label={label} className="space-y-3">
       {items.map((i) => (
@@ -92,6 +93,7 @@ export function ColumnChart({ data, format = (n: number) => n.toLocaleString("en
 }) {
   const max = Math.max(1, ...data.map((d) => d.value));
   const w = 100 / data.length;
+  if (data.every((d) => d.value === 0)) return <p className="text-sm text-muted-foreground">Nothing recorded in this period yet.</p>;
   return (
     <figure>
       <div className="relative" style={{ height }} aria-hidden="true">

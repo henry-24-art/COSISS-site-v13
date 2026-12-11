@@ -1,11 +1,13 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { localStamp } from "../format";
 import { content } from "../content/store";
-import { SEED_USERS, generatedUsers, hashPassword, type MembershipState, type SampleEvent, type SampleUser } from "../auth/sample-data";
+import { hashPassword, type EventRecord, type MembershipState, type UserRecord } from "../auth/user";
+import { loadJson, registerSaver, scheduleSave } from "./persist";
 
-/** IN-MEMORY DATABASE for the prototype. Seeded once from lib/auth/sample-data.ts, kept on globalThis so it survives
- *  hot reloads, and lost when the server restarts. Every portal and admin screen reads from here, and the demo
- *  actions (pay an invoice, book an event, sign up) write here. The Go API replaces all of it. */
+/** RECORDS STORE for accounts, memberships, invoices, payments, bookings and applications, until the Go API exists.
+ *  Starts empty, is kept on globalThis between requests, and is saved to .data/records.json after every change
+ *  (lib/data/persist.ts), so nothing is lost on restart. Events live in the content store (lib/content/store.ts). */
 
 export const MEMBERSHIP_FEE = 5000;
 export const MEMBERSHIP_YEAR = { label: "2026/27", start: "2026-10-01", end: "2027-09-30" };
@@ -28,88 +30,30 @@ export type Booking = { id: string; eventId: string; userId: string; status: Boo
 
 export type Application = { id: string; userId: string; year: string; appliedOn: string; status: "invoice_issued" | "active" | "cancelled"; invoice: string; reason?: string };
 
-type Db = { users: SampleUser[]; invoices: Invoice[]; payments: Payment[]; events: SampleEvent[]; bookings: Booking[]; applications: Application[]; seq: { invoice: number; ticket: number; member: number; pay: number } };
+type Db = { users: UserRecord[]; invoices: Invoice[]; payments: Payment[]; events: EventRecord[]; bookings: Booking[]; applications: Application[]; seq: { invoice: number; ticket: number; member: number; pay: number } };
 
 const g = globalThis as unknown as { __cosissDb?: Db };
 
-function rng(seed: number) { let a = seed >>> 0; return () => ((a = (a * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const pad = (n: number, w = 5) => String(n).padStart(w, "0");
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 const addDays = (iso: string, days: number) => { const d = new Date(iso); d.setUTCDate(d.getUTCDate() + days); return isoDay(d); };
-const CHANNELS: Channel[] = ["Airtel Money", "Airtel Money", "TNM Mpamba", "TNM Mpamba", "Airtel Money", "Card", "Cash", "Bank"];
 
-function seed(): Db {
-  const r = rng(77);
-  const users = [...SEED_USERS, ...generatedUsers()];
-  const invoices: Invoice[] = [];
-  const payments: Payment[] = [];
-  const applications: Application[] = [];
-  let inv = 30, pay = 1000;
-
-  const addPaid = (u: SampleUser, year: string, issued: string, paidOn: string, kind: Invoice["kind"] = "membership") => {
-    const channel = CHANNELS[Math.floor(r() * CHANNELS.length)];
-    const number = `COS-INV-${year.slice(0, 4)}-${pad(++inv)}`;
-    invoices.push({ number, userId: u.id, description: `Membership ${year}`, amount: MEMBERSHIP_FEE, status: "paid", issuedOn: issued, due: addDays(issued, 14), paidOn, channel, kind });
-    const online = channel !== "Cash" && channel !== "Bank";
-    payments.push({ ref: `${online ? "PCH" : channel === "Cash" ? "CASH" : "BNK"}-${pad(++pay, 6)}`, userId: u.id, payer: u.name, source: `Membership ${year}`, sourceKind: "membership", invoice: number, amount: MEMBERSHIP_FEE, fee: online ? 150 : 0, channel, status: "successful", at: `${paidOn}T${String(8 + Math.floor(r() * 10)).padStart(2, "0")}:${String(Math.floor(r() * 59)).padStart(2, "0")}` });
-    return number;
+type Saved = Omit<Db, "events">;
+function load(): Db {
+  const saved = loadJson<Saved>("records");
+  return {
+    users: saved?.users ?? [], invoices: saved?.invoices ?? [], payments: saved?.payments ?? [], events: [],
+    bookings: saved?.bookings ?? [], applications: saved?.applications ?? [],
+    seq: { invoice: 0, ticket: 1, member: 0, pay: 0, ...saved?.seq },
   };
-  const addOpen = (u: SampleUser, year: string, issued: string, status: "issued" | "overdue", kind: Invoice["kind"] = "membership") => {
-    const number = `COS-INV-${year.slice(0, 4)}-${pad(++inv)}`;
-    invoices.push({ number, userId: u.id, description: `Membership ${year}`, amount: MEMBERSHIP_FEE, status, issuedOn: issued, due: addDays(issued, 14), kind });
-    return number;
-  };
-
-  for (const u of users) {
-    const s: MembershipState = u.membership.state;
-    const since = u.membership.since ?? 2026;
-    // History: one paid invoice per earlier year the person was a member.
-    for (let y = since; y < 2026; y++) {
-      if (s === "pending" || s === "none") break;
-      const year = `${y}/${String((y + 1) % 100).padStart(2, "0")}`;
-      const issued = `${y}-10-0${1 + Math.floor(r() * 5)}`;
-      addPaid(u, year, issued, addDays(issued, Math.floor(r() * 20)));
-    }
-    const issued = `2026-10-${String(1 + Math.floor(r() * 20)).padStart(2, "0")}`;
-    if (s === "active" || s === "renewal_due") {
-      const paidOn = addDays(issued, Math.floor(r() * 50));
-      const number = addPaid(u, "2026/27", issued, paidOn > "2026-12-10" ? "2026-12-09" : paidOn);
-      if (since === 2026) applications.push({ id: `app-${u.id}`, userId: u.id, year: "2026/27", appliedOn: issued, status: "active", invoice: number });
-      if (s === "renewal_due") addOpen(u, "2027/28", "2026-12-01", "issued", "renewal");
-    } else if (s === "grace" || s === "lapsed") {
-      addOpen(u, "2026/27", "2026-09-01", "overdue", "renewal");
-    } else if (s === "pending") {
-      const applied = u.id === "u-002" ? "2026-12-06" : `2026-${r() > 0.5 ? "11" : "12"}-${String(1 + Math.floor(r() * 9)).padStart(2, "0")}`;
-      const number = addOpen(u, "2026/27", applied, applied < "2026-11-27" ? "overdue" : "issued");
-      applications.push({ id: `app-${u.id}`, userId: u.id, year: "2026/27", appliedOn: applied, status: "invoice_issued", invoice: number });
-    }
-  }
-  // Two cancelled applications (MEM-11), their invoices voided.
-  for (const u of users.filter((x) => x.membership.state === "none").slice(0, 2)) {
-    const number = addOpen(u, "2026/27", "2026-10-20", "issued");
-    const i = invoices.find((x) => x.number === number)!;
-    i.status = "void"; i.voidReason = "Not a MUBAS student and not an alumnus (sample).";
-    applications.push({ id: `app-${u.id}`, userId: u.id, year: "2026/27", appliedOn: "2026-10-20", status: "cancelled", invoice: number, reason: i.voidReason });
-  }
-
-  // Events come from the content store (admins create them); nothing is booked until members book.
-  const events: SampleEvent[] = [];
-  const bookings: Booking[] = [];
-  const tkt = 1;
-  // A few payments that went wrong, for the Treasurer's lists.
-  const some = (i: number) => users[10 + i];
-  payments.push(
-    { ref: `PCH-${pad(++pay, 6)}`, userId: some(1).id, payer: some(1).name, source: "Membership 2026/27", sourceKind: "membership", amount: MEMBERSHIP_FEE, fee: 0, channel: "Airtel Money", status: "failed", at: "2026-12-08T10:42", note: "Wallet PIN timeout" },
-    { ref: `PCH-${pad(++pay, 6)}`, userId: some(2).id, payer: some(2).name, source: "Membership 2026/27", sourceKind: "membership", amount: MEMBERSHIP_FEE, fee: 0, channel: "TNM Mpamba", status: "pending", at: "2026-12-10T16:05" },
-  );
-  payments.sort((a, b) => b.at.localeCompare(a.at));
-  invoices.sort((a, b) => b.issuedOn.localeCompare(a.issuedOn));
-  return { users, invoices, payments, events, bookings, applications, seq: { invoice: inv, ticket: tkt, member: 300, pay } };
 }
 
-export const db: Db = (g.__cosissDb ??= seed());
+export const db: Db = (g.__cosissDb ??= load());
 // Events live in the content store, so the admin console, the portal and the public site all read the same list.
-Object.defineProperty(db, "events", { get: () => content().events, configurable: true, enumerable: true });
+Object.defineProperty(db, "events", { get: () => content().events, configurable: true, enumerable: false });
+registerSaver("records", () => ({ users: db.users, invoices: db.invoices, payments: db.payments, bookings: db.bookings, applications: db.applications, seq: db.seq } satisfies Saved));
+/** Call after changing records outside the write functions below. */
+export const saveRecords = scheduleSave;
 
 /* ---------------- queries ---------------- */
 export const userById = (id: string) => db.users.find((u) => u.id === id);
@@ -126,7 +70,7 @@ export function outstandingFor(userId: string) {
   return invoicesFor(userId).filter((i) => i.status === "issued" || i.status === "overdue").sort((a, b) => a.due.localeCompare(b.due));
 }
 
-export function profileGaps(u: SampleUser): string[] {
+export function profileGaps(u: UserRecord): string[] {
   const gaps: string[] = [];
   if (!u.name.trim()) gaps.push("full name");
   if (!u.phone) gaps.push("phone number");
@@ -138,7 +82,7 @@ export function profileGaps(u: SampleUser): string[] {
   return gaps;
 }
 
-export function priceFor(ev: SampleEvent, state: MembershipState) {
+export function priceFor(ev: EventRecord, state: MembershipState) {
   return (memberLike(state) ? ev.priceMember : ev.priceNonMember) ?? 0;
 }
 
@@ -160,7 +104,7 @@ const today = () => isoDay(new Date());
 
 export function nextTicketRef() { return `TKT-${pad(db.seq.ticket++, 5)}`; }
 
-export function nextMembershipNumber() { return `COS-2026-${pad(++db.seq.member, 4)}`; }
+export function nextMembershipNumber() { return `COS-${MEMBERSHIP_YEAR.start.slice(0, 4)}-${pad(++db.seq.member, 4)}`; }
 
 /** Stands in for "PayChangu verified the payment": marks the invoice paid, records the payment and activates the membership (BIL-04). */
 export function settleInvoice(number: string, channel: Channel, byUserId: string | null) {
@@ -174,6 +118,7 @@ export function settleInvoice(number: string, channel: Channel, byUserId: string
   if (!u.roles.includes("member")) u.roles = [...u.roles.filter((r) => r !== "registered"), "member"];
   const app = db.applications.find((a) => a.invoice === inv.number);
   if (app) app.status = "active";
+  scheduleSave();
   return inv;
 }
 
@@ -186,6 +131,7 @@ export function applyForMembership(userId: string) {
   db.invoices.unshift(inv);
   db.applications.unshift({ id: `app-${userId}-${db.seq.invoice}`, userId, year: MEMBERSHIP_YEAR.label, appliedOn: today(), status: "invoice_issued", invoice: number });
   if (u.membership.state === "none") u.membership = { ...u.membership, state: "pending" };
+  scheduleSave();
   return inv;
 }
 
@@ -197,6 +143,7 @@ export function voidInvoice(number: string, reason: string) {
   if (app) { app.status = "cancelled"; app.reason = reason; }
   const u = userById(inv.userId);
   if (u && u.membership.state === "pending" && outstandingFor(u.id).length === 0) u.membership = { ...u.membership, state: "none" };
+  scheduleSave();
   return inv;
 }
 
@@ -215,16 +162,18 @@ export function bookEvent(userId: string, eventId: string) {
   const status: BookingStatus = applying ? "applied" : price > 0 ? "awaiting_payment" : "confirmed";
   const b: Booking = { id: `b-${eventId}-${userId}-${Date.now()}`, eventId, userId, price, checkedIn: false, bookedOn: today(), status, ticketRef: status === "confirmed" ? `TKT-${pad(db.seq.ticket++, 5)}` : undefined };
   db.bookings.push(b);
+  scheduleSave();
   return { ok: true as const, booking: b };
 }
 
-export function createUser(input: { name: string; regNo?: string; username: string; email: string; password: string; associate?: boolean }) {
-  const id = `u-${pad(db.users.length + 100, 3)}`;
-  const u: SampleUser = {
-    id, name: input.name, regNo: input.regNo, username: input.username, email: input.email, emailVerified: false, phone: "",
-    programme: "", department: "", yearOfStudy: null, studentStatus: input.associate ? "non_student" : undefined, roles: ["registered"], membership: { state: "none" }, createdAt: today(),
+export function createUser(input: { name: string; regNo?: string; username: string; email: string; password: string; associate?: boolean; roles?: UserRecord["roles"]; emailVerified?: boolean }) {
+  const id = `u-${randomUUID().slice(0, 8)}`;
+  const u: UserRecord = {
+    id, name: input.name, regNo: input.regNo, username: input.username, email: input.email, emailVerified: input.emailVerified ?? false, phone: "",
+    programme: "", department: "", yearOfStudy: null, studentStatus: input.associate ? "non_student" : undefined, roles: input.roles ?? ["registered"], membership: { state: "none" }, createdAt: today(),
     ...hashPassword(input.password),
   };
   db.users.push(u);
+  scheduleSave();
   return u;
 }

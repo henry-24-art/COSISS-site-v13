@@ -1,5 +1,5 @@
 import { requireUser } from "../../../lib/auth/dal";
-import { bookingsFor, eventById } from "../../../lib/demo/db";
+import { bookingsFor, eventById } from "../../../lib/data/db";
 import { day, mwk } from "../../../lib/format";
 import { EmptyState, PageHeader, Pill } from "../../../components/dash/ui";
 import { Notice } from "../../../components/portal/notice";

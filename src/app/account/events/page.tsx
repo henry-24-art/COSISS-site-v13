@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "../../../lib/auth/dal";
-import { bookingsFor, eventStats, isLocked, priceFor, userById } from "../../../lib/demo/db";
+import { bookingsFor, eventStats, isLocked, priceFor, userById } from "../../../lib/data/db";
 import { localNow, mediaById, upcomingEvents } from "../../../lib/content/store";
 import { mediaUrl } from "../../../lib/content/types";
 import { day, mwk, toDate } from "../../../lib/format";

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Ban, Banknote } from "lucide-react";
 import { requireAdmin } from "../../../../lib/auth/dal";
-import { db, userById } from "../../../../lib/demo/db";
+import { db, userById } from "../../../../lib/data/db";
 import { day, dayTime, mwk } from "../../../../lib/format";
 import { PageHeader, Panel, PayStatus, btn } from "../../../../components/dash/ui";
 import { InvoiceStatus } from "../../../../components/dash/invoice-status";

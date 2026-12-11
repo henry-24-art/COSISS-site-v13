@@ -9,7 +9,7 @@ import { Notice } from "../../../components/portal/notice";
 /** News articles (CMS-04, CMS-11): drafts and published posts. Published posts appear on the homepage, at /news/<slug>
  *  and in the member portal. */
 export default async function NewsAdmin({ searchParams }: { searchParams: Promise<{ done?: string }> }) {
-  await requireAdmin("/admin/news", "content.edit");
+  await requireAdmin("/admin/news", "news.manage");
   const sp = await searchParams;
   const posts = [...content().news].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   return (

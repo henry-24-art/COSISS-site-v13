@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { requireUser } from "../../../lib/auth/dal";
-import { isLocked, userById } from "../../../lib/demo/db";
+import { isLocked, userById } from "../../../lib/data/db";
 import { PageHeader } from "../../../components/dash/ui";
 
 /** Member-only area. The access guard (REN-04) sends pending, grace and lapsed members to their invoices instead.

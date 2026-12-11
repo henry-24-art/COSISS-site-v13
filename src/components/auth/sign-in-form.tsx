@@ -34,7 +34,7 @@ export function SignInForm() {
         else setError(result.message);
         return;
       }
-      setDone(result.scene === "admin" ? "Taking you to the admin console…" : "Taking you to your account…");
+      setDone(result.scene === "admin" ? "Taking you to your portal…" : "Taking you to your account…");
       await new Promise((r) => setTimeout(r, 1300)); // let the success message be seen, then the wave
       window.dispatchEvent(new CustomEvent("cosiss:wave", { detail: { href: result.to, scene: result.scene } }));
     });

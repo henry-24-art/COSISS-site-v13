@@ -1,5 +1,5 @@
 import "server-only";
-import type { MembershipState } from "../auth/sample-data";
+import type { MembershipState } from "../auth/user";
 import { MEMBERSHIP_YEAR, db, type Payment } from "./db";
 
 /** Numbers for the admin dashboards (ANL-01, FIN-01, FIN-10). Computed from the in-memory store on every request. */

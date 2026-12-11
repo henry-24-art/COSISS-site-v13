@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { requireAdmin } from "../../../lib/auth/dal";
-import { db, userById } from "../../../lib/demo/db";
+import { db, userById } from "../../../lib/data/db";
 import { day, mwk } from "../../../lib/format";
 import { DataTable, PageHeader, Pill, StatCard, Tabs } from "../../../components/dash/ui";
 import { PageSkeleton } from "../../../components/portal/skeleton";

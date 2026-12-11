@@ -75,3 +75,16 @@ export const profileSchema = z.object({
   academicYear: z.string().min(4, "Choose the academic year."),
 });
 export type ProfileValues = z.infer<typeof profileSchema>;
+
+/** First admin account (/setup). Same password rules as sign-up. */
+export const setupSchema = z
+  .object({
+    code: z.string().trim().min(4, "Enter the setup code from the server log."),
+    name: z.string().trim().min(3, "Enter your full name."),
+    username: z.string().trim().min(3, "Choose a username of at least 3 characters.").regex(/^[a-zA-Z0-9._]+$/, "Use letters, numbers, dots or underscores only."),
+    email: z.string().trim().toLowerCase().email("Enter a valid email address."),
+    password: z.string().min(12, "Use at least 12 characters for the admin account.").regex(/[A-Za-z]/, "Include at least one letter.").regex(/[0-9]/, "Include at least one number."),
+    confirm: z.string().min(1, "Type your password again."),
+  })
+  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "The two passwords don't match." });
+export type SetupValues = z.infer<typeof setupSchema>;

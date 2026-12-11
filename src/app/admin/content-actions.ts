@@ -8,7 +8,7 @@ import { requireAdmin } from "../../lib/auth/dal";
 import { describeDevice, record } from "../../lib/auth/store";
 import * as store from "../../lib/content/store";
 import { DATE_KINDS, NEWS_CATEGORIES } from "../../lib/content/types";
-import { bookingsForEvent } from "../../lib/demo/db";
+import { bookingsForEvent } from "../../lib/data/db";
 
 /** Content manager actions (CMS-04, CMS-11, CMS-12, CMS-18, EVT-07). Every one checks the permission on the server,
  *  validates, writes, records an audit entry and refreshes the cached public pages (CMS-20). */
@@ -48,13 +48,14 @@ async function pickImage(fd: FormData, prefix: string, by: string): Promise<stri
 /* ---------------- media ---------------- */
 
 export async function uploadMediaAction(_: FormState, fd: FormData): Promise<FormState> {
-  const admin = await requireAdmin("/admin/media", "content.edit");
+  const admin = await requireAdmin("/admin/media", "media.manage");
   const file = fd.get("file");
   const alt = String(fd.get("alt") ?? "").trim();
   if (!(file instanceof File) || file.size === 0) return fail(fd, "Choose an image to upload.", "file");
   if (alt.length < 3) return fail(fd, "Describe the image in a few words, for people who can't see it.", "alt");
   try {
     const m = await store.saveUpload(file, alt, admin.name);
+    if (fd.get("gallery") === "on") store.updateMedia(m.id, { alt, gallery: true, caption: String(fd.get("caption") ?? "").trim().slice(0, 200) });
     record({ userId: admin.id, who: admin.name, action: "media_uploaded", ...(await who()), detail: `${m.original} (${Math.round(m.bytes / 1024)} KB)` });
   } catch (e) {
     return fail(fd, (e as Error).message, "file");
@@ -64,16 +65,17 @@ export async function uploadMediaAction(_: FormState, fd: FormData): Promise<For
 }
 
 export async function updateMediaAction(id: string, fd: FormData) {
-  await requireAdmin("/admin/media", "content.edit");
+  await requireAdmin("/admin/media", "media.manage");
   const alt = String(fd.get("alt") ?? "").trim();
   if (alt.length < 3) redirect(`/admin/media?error=alt&id=${id}`);
-  store.updateMedia(id, alt);
+  const caption = String(fd.get("caption") ?? "").trim().slice(0, 200);
+  store.updateMedia(id, { alt, caption, gallery: fd.get("gallery") === "on" });
   refresh();
   redirect("/admin/media?done=saved");
 }
 
 export async function deleteMediaAction(id: string) {
-  const admin = await requireAdmin("/admin/media", "content.edit");
+  const admin = await requireAdmin("/admin/media", "media.manage");
   if (store.mediaUsage(id).length) redirect(`/admin/media?error=in-use&id=${id}`);
   store.deleteMedia(id);
   record({ userId: admin.id, who: admin.name, action: "content_deleted", ...(await who()), detail: `Image ${id}` });
@@ -91,7 +93,7 @@ const newsSchema = z.object({
 });
 
 export async function saveNewsAction(id: string | null, _: FormState, fd: FormData): Promise<FormState> {
-  const admin = await requireAdmin("/admin/news", "content.edit");
+  const admin = await requireAdmin("/admin/news", "news.manage");
   const parsed = newsSchema.safeParse(values(fd));
   if (!parsed.success) return fail(fd, parsed.error);
   const cover = await pickImage(fd, "cover", admin.name);
@@ -104,11 +106,39 @@ export async function saveNewsAction(id: string | null, _: FormState, fd: FormDa
 }
 
 export async function deleteNewsAction(id: string) {
-  const admin = await requireAdmin("/admin/news", "content.edit");
+  const admin = await requireAdmin("/admin/news", "news.manage");
   store.deleteNews(id);
   record({ userId: admin.id, who: admin.name, action: "content_deleted", ...(await who()), detail: `News ${id}` });
   refresh();
   redirect("/admin/news?done=deleted");
+}
+
+/* ---------------- announcements ---------------- */
+
+const announcementSchema = z.object({
+  title: z.string().trim().min(3, "Give the announcement a short title.").max(120, "Keep the title under 120 characters."),
+  body: z.string().trim().min(5, "Write the announcement.").max(1000, "Keep it under 1000 characters; post longer pieces as news."),
+  audience: z.enum(["public", "members"]),
+  expires: z.string().transform((v) => v || null).refine((v) => v === null || /^\d{4}-\d{2}-\d{2}$/.test(v), "Choose a valid date, or leave it empty."),
+});
+
+export async function saveAnnouncementAction(id: string | null, _: FormState, fd: FormData): Promise<FormState> {
+  const admin = await requireAdmin("/admin/announcements", "news.manage");
+  const parsed = announcementSchema.safeParse(values(fd));
+  if (!parsed.success) return fail(fd, parsed.error);
+  const status = fd.get("intent") === "draft" ? "draft" : "published";
+  const a = store.saveAnnouncement({ ...parsed.data, status, author: admin.name }, id ?? undefined);
+  record({ userId: admin.id, who: admin.name, action: "content_saved", ...(await who()), detail: `Announcement "${a.title}" (${status})` });
+  refresh();
+  redirect(`/admin/announcements?done=${status}`);
+}
+
+export async function deleteAnnouncementAction(id: string) {
+  const admin = await requireAdmin("/admin/announcements", "news.manage");
+  store.deleteAnnouncement(id);
+  record({ userId: admin.id, who: admin.name, action: "content_deleted", ...(await who()), detail: `Announcement ${id}` });
+  refresh();
+  redirect("/admin/announcements?done=deleted");
 }
 
 /* ---------------- events ---------------- */
@@ -177,7 +207,7 @@ const dateSchema = z.object({
 });
 
 export async function saveDateAction(id: string | null, _: FormState, fd: FormData): Promise<FormState> {
-  const admin = await requireAdmin("/admin/calendar", "content.edit");
+  const admin = await requireAdmin("/admin/calendar", "calendar.manage");
   const parsed = dateSchema.safeParse(values(fd));
   if (!parsed.success) return fail(fd, parsed.error);
   const status = fd.get("intent") === "draft" ? "draft" : "published";
@@ -188,7 +218,7 @@ export async function saveDateAction(id: string | null, _: FormState, fd: FormDa
 }
 
 export async function deleteDateAction(id: string) {
-  const admin = await requireAdmin("/admin/calendar", "content.edit");
+  const admin = await requireAdmin("/admin/calendar", "calendar.manage");
   store.deleteDate(id);
   record({ userId: admin.id, who: admin.name, action: "content_deleted", ...(await who()), detail: `Calendar date ${id}` });
   refresh();

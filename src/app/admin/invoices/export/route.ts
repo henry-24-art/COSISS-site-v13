@@ -2,8 +2,8 @@ import { headers } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentUser } from "../../../../lib/auth/dal";
 import { describeDevice, record } from "../../../../lib/auth/store";
-import { userById } from "../../../../lib/demo/db";
-import { filterInvoices } from "../../../../lib/demo/reports";
+import { userById } from "../../../../lib/data/db";
+import { filterInvoices } from "../../../../lib/data/reports";
 import { toCsv } from "../../../../lib/csv";
 
 export async function GET(req: NextRequest) {

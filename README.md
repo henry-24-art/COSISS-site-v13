@@ -1,48 +1,83 @@
-# COSISS website, member portal and admin console (prototype)
+# COSISS website, member portal and staff portals (prototype)
 
 Run it: double-click `start-cosiss.bat`, or `npm install` then `npm run dev`, and open http://localhost:3000.
 
-Two kinds of data:
+## It starts empty
 
-- **Website content** (news, events, calendar dates, uploaded images) is saved to disk in `.data/` (set `CONTENT_DIR` to
-  move it). It starts empty: nothing shows on the homepage or in the member portal until an admin publishes it from
-  **Admin > Content**. Delete `.data/` to start again.
-- **Accounts, invoices and payments** are sample records held in memory (`src/lib/demo/db.ts`) until the API is
-  connected. They reset when the server restarts.
+There are no sample members, invoices, payments, events, news or pictures. Everything you see is what people create.
 
-Online payment (PayChangu) isn't connected, so the portal tells members to pay the Treasurer and quote their invoice
-number; the Treasurer records it in the admin console (invoices, and event bookings under each event's Bookings tab).
-Email isn't connected either: verification links are printed in the server log (`[email] Verification link ...`).
+Everything is saved to disk in `.data/` (set `CONTENT_DIR` to move it), so accounts, records and content survive a
+restart:
 
-## Test logins
+- `records.json`: accounts, invoices, payments, event bookings
+- `content.json`: events, calendar dates, news, announcements, picture details
+- `audit.json`: the audit log
+- `verify.json`: email verification links that haven't been used yet
+- `media/`: uploaded pictures, resized to WebP
 
-| Who | Username | Password |
+Delete `.data/` to start again from nothing. The Go API and Postgres replace this when they're connected.
+
+## First run: create the first admin
+
+1. Start the site. Because no admin exists yet, the server log prints a one-time code:
+   `[setup] No admin account yet. Open /setup and enter this code: XXXXXXXXXX`
+   (or set `SETUP_CODE` yourself before starting).
+2. Open http://localhost:3000/setup (the sign-in page links to it), enter the code and create the owner account.
+3. That account is the super admin. `/setup` closes as soon as it exists.
+
+## Roles and portals
+
+Everyone signs up as a member (`/sign-up` for MUBAS students, `/sign-up/associate` for everyone else). Staff roles are
+given on top of that by an admin: **Member register > open the person > Roles tab**. Any number of people can hold the
+same role, so two people can share the Events portal. A person keeps their member portal and gets a link to their
+staff portal.
+
+| Role | Portal | What they can do |
 | --- | --- | --- |
-| Member (active) | `BIS/25/ODL/060` (or `chikondi`) | `Member#2026` |
-| New user, first invoice unpaid | `thoko` | `Thoko#2026` |
-| Member in grace period | `grace` | `Grace#2026` |
-| Admin (Innovations Director) | `admin` | `Admin#2026` |
-| Treasurer | `treasurer` | `Treasurer#2026` |
-| Super admin | `lead@cosiss.example` | `Super#2026` |
-| Suspended account | `blocked` | `Blocked#2026` |
+| Events director | Events portal | Create and publish events (with a banner), choose the dates and add them to the calendar (exams, breaks, meetings, deadlines). Published events and dates show on the website and in every member's portal. |
+| Publicity secretary | Publicity portal | Post announcements (members only, or also on the website), write and publish news, upload pictures and choose which go in the public photo gallery (`/gallery`). |
+| Treasurer | Treasurer | Finance dashboard, invoices, record payments (membership and event tickets), CSV exports. |
+| Executive | Executive | Everything the Events director and Publicity secretary can do, plus analytics. |
+| Admin | Admin | Members, applications, events and content, analytics, audit log, roles. |
+| Super admin | Admin | Everything, including giving and removing the super admin role. The last super admin can't be removed. |
 
-The sign-in field is labelled "Username" but still accepts a registration number or email (AUTH-03).
+Each portal only shows the pages its roles allow, and the server refuses the rest. **Admin > Roles and permissions**
+lists what each role can do and who holds a staff role.
+
+## Not connected yet
+
+- Online payment (PayChangu): the portal tells members to pay the Treasurer and quote their invoice number; the
+  Treasurer records it (invoices, and event bookings under each event's Bookings tab).
+- Email: verification links are printed in the server log (`[email] Verification link for ...`). They work once and
+  expire after 24 hours. Signed-in members can ask for a new one from their dashboard.
+
+The sign-in field is labelled "Username" but also accepts a registration number or email (AUTH-03).
+
+## Try it from scratch
+
+1. Delete `.data/`, start the site, and create the owner at `/setup` with the code from the log.
+2. In a private window, sign up two people. As the owner, open each in **Member register**, then the **Roles** tab:
+   make one an Events director and the other a Publicity secretary.
+3. Sign in as the Events director: add an event with a banner and a calendar date. Check the homepage Events section
+   and `/calendar`.
+4. Sign in as the Publicity secretary: post an announcement for the website, upload a picture and tick "Show in the
+   photo gallery", publish a news article. Check the homepage News section and `/gallery`.
+5. Sign up a member, open the verification link from the log, finish the profile and apply. As the owner (or a
+   Treasurer), open the invoice and record the payment: the member becomes active and gets a member card.
 
 ## What's where
 
-- `src/app/(auth)`: sign-in, sign-up for MUBAS students (`/sign-up`), sign-up for associate members who aren't MUBAS
-  students (`/sign-up/associate`), forgot password. One card style for all. Both sign-ups ask for the password twice.
-- `src/app/account`: member portal. Overview, invoices and payments, member benefits (locked until paid), events, calendar, tickets (real QR codes), profile, security. Shows only the member's own records and what admins have published.
-- `src/app/admin/{events,news,calendar,media}` and `src/app/admin/content-actions.ts`: the content manager. Upload images (resized to WebP, description required), write news with a cover, create and publish events with a banner, add calendar dates (exams, breaks, meetings, deadlines; public or members only).
-- `src/app/(public)/news/[slug]`, `src/app/(public)/calendar`: article pages and the public calendar. The homepage Events and News sections read the same content.
-- `src/app/admin`: admin console. Dashboard, member register (+ member detail tabs), applications, events (+ Overview / Bookings / Check-in tabs),
-  Treasurer dashboard, invoices (+ void / record cash), analytics, roles and permissions, audit log. The sidebar only shows what your roles allow.
-- `src/components/dash`: shared dashboard blocks (sidebar, stat cards, panels, bar and column charts, URL tabs, tables).
-- `src/components/motion/char-text.tsx`: heading animations (Cursor Scramble, Telegram) ported from Codrops' Text Character Animations (MIT).
-
-## Things to try
-
-1. Sign in as `admin`, open **Media library**, upload a photo; then **News > New article**, **Events > New event** and **Calendar > Add a date**. Check the homepage, `/calendar` and a member's dashboard.
-2. Click **Join COSISS** and create an account (or follow "Not a MUBAS student?"); the dashboard asks you to verify your email (link in the server log) and finish your profile, then apply.
-3. Sign in as `thoko`, open **Member benefits**: you're sent to your invoice. Sign in as `treasurer`, open that invoice and record the payment; the lock lifts.
-4. Sign in as `treasurer`: Treasurer dashboard with period switch, income by source and channel, CSV exports; open an invoice to void it or record cash.
+- `src/app/(auth)`: sign-in, `/setup`, sign-up for MUBAS students (`/sign-up`) and associates (`/sign-up/associate`),
+  forgot password, `/verify-email`.
+- `src/app/account`: member portal. Overview with announcements, invoices and payments, member benefits (locked until
+  paid), events, calendar, tickets (real QR codes), profile, security.
+- `src/app/admin`: staff portals. Dashboard, member register (with Roles tab), applications, events (Overview, Bookings,
+  Check-in), calendar, announcements, news, pictures and gallery, Treasurer dashboard, invoices, analytics, roles and
+  permissions, audit log.
+- `src/lib/auth/permissions.ts`: roles and what each can do.
+- `src/lib/data`: records and saving to disk (`persist.ts`). `src/lib/content`: events, dates, news, announcements,
+  pictures.
+- `src/app/(public)`: website pages, including `/news/[slug]`, `/calendar` and `/gallery`.
+- `src/components/dash`: shared dashboard blocks (sidebar, stat cards, panels, charts, tabs, tables).
+- `src/components/motion/char-text.tsx`: heading animations (Cursor Scramble, Telegram) ported from Codrops' Text
+  Character Animations (MIT).

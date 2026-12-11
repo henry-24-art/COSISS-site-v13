@@ -3,8 +3,8 @@
 import { useActionState, useState } from "react";
 import { Loader2 } from "lucide-react";
 import type { FormState } from "../../app/admin/content-actions";
-import { DATE_KINDS, NEWS_CATEGORIES, mediaUrl, type CalendarDay, type MediaItem, type NewsPost } from "../../lib/content/types";
-import type { SampleEvent } from "../../lib/auth/sample-data";
+import { DATE_KINDS, NEWS_CATEGORIES, mediaUrl, type Announcement, type CalendarDay, type MediaItem, type NewsPost } from "../../lib/content/types";
+import type { EventRecord } from "../../lib/auth/user";
 import { btn } from "../dash/ui";
 
 /** Forms for the content manager. Plain labelled fields, the error next to the field it is about, values kept on error. */
@@ -96,6 +96,11 @@ export function UploadForm({ action }: { action: Action }) {
         <input id="alt" name="alt" className={input} defaultValue={state?.values?.alt} {...inv(state, "alt")} />
       </Field>
       <div className="md:pt-7"><Submit pending={pending}>{pending ? "Uploading" : "Upload"}</Submit></div>
+      <div className="grid gap-4 md:col-span-3 md:grid-cols-[auto_1fr] md:items-center">
+        <label className="flex items-center gap-3 text-sm font-semibold"><input type="checkbox" name="gallery" defaultChecked={state?.values?.gallery === "on"} className="size-5 accent-[#d4a62a]" /> Show in the photo gallery</label>
+        <label className="sr-only" htmlFor="caption">Caption</label>
+        <input id="caption" name="caption" placeholder="Caption for the gallery (optional)" className={input} defaultValue={state?.values?.caption} />
+      </div>
       <div className="md:col-span-3"><FormError state={state} /></div>
     </form>
   );
@@ -130,9 +135,9 @@ export function NewsForm({ action, media, post }: { action: Action; media: Media
   );
 }
 
-export function EventForm({ action, media, event }: { action: Action; media: MediaItem[]; event?: SampleEvent }) {
+export function EventForm({ action, media, event }: { action: Action; media: MediaItem[]; event?: EventRecord }) {
   const [state, run, pending] = useActionState(action, null);
-  const v = (k: keyof SampleEvent) => { const s = state?.values?.[k]; if (s !== undefined) return s; const e = event?.[k]; return e === null || e === undefined ? "" : String(e); };
+  const v = (k: keyof EventRecord) => { const s = state?.values?.[k]; if (s !== undefined) return s; const e = event?.[k]; return e === null || e === undefined ? "" : String(e); };
   return (
     <form action={run} className="space-y-6" key={state ? JSON.stringify(state.values) : "new"}>
       <FormError state={state} />
@@ -192,6 +197,37 @@ export function DateForm({ action, day }: { action: Action; day?: CalendarDay })
       <Field name="note" label="Note (optional)" state={state}><input id="note" name="note" className={input} defaultValue={v("note")} /></Field>
       <div className="flex flex-wrap gap-2">
         <Submit pending={pending} intent="publish">{day ? "Save" : "Add to calendar"}</Submit>
+        <Submit pending={pending} intent="draft" variant="outline">Save as draft</Submit>
+      </div>
+    </form>
+  );
+}
+
+export function AnnouncementForm({ action, item }: { action: Action; item?: Announcement }) {
+  const [state, run, pending] = useActionState(action, null);
+  const v = (k: keyof Announcement) => state?.values?.[k] ?? (item?.[k] as string | null | undefined) ?? "";
+  return (
+    <form action={run} className="space-y-5" key={state ? JSON.stringify(state.values) : item?.id ?? "new"}>
+      <FormError state={state} />
+      <Field name="title" label="Title" hint="For example: Venue change for Friday's workshop." state={state}>
+        <input id="title" name="title" className={input} defaultValue={v("title")} {...inv(state, "title")} />
+      </Field>
+      <Field name="body" label="Message" state={state}>
+        <textarea id="body" name="body" rows={4} className={area} defaultValue={v("body")} {...inv(state, "body")} />
+      </Field>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field name="audience" label="Who sees it" state={state}>
+          <select id="audience" name="audience" className={input} defaultValue={v("audience") || "members"}>
+            <option value="members">Members, in their portal</option>
+            <option value="public">Everyone, on the website too</option>
+          </select>
+        </Field>
+        <Field name="expires" label="Take it down after" hint="Leave empty to keep it up until you remove it." state={state}>
+          <input id="expires" name="expires" type="date" className={input} defaultValue={v("expires")} {...inv(state, "expires")} />
+        </Field>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Submit pending={pending} intent="publish">{item ? "Save" : "Post announcement"}</Submit>
         <Submit pending={pending} intent="draft" variant="outline">Save as draft</Submit>
       </div>
     </form>

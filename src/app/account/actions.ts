@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "../../lib/auth/dal";
 import { profileSchema } from "../../lib/auth/schemas";
 import { describeDevice, record } from "../../lib/auth/store";
-import { applyForMembership, bookEvent, db, profileGaps, userById } from "../../lib/demo/db";
+import { applyForMembership, bookEvent, db, profileGaps, userById } from "../../lib/data/db";
 import { issueVerification } from "../../lib/auth/verify";
 import { siteOrigin } from "../../lib/site-origin";
 

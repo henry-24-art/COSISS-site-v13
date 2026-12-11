@@ -1,4 +1,4 @@
-import { BarChart3, CalendarDays, CalendarRange, ClipboardList, FileText, Gauge, History, Images, Inbox, KeyRound, Landmark, Newspaper, ReceiptText, Settings, Users, type LucideIcon } from "lucide-react";
+import { BarChart3, CalendarDays, CalendarRange, ClipboardList, FileText, Gauge, History, Images, Inbox, KeyRound, Landmark, Megaphone, Newspaper, ReceiptText, Settings, Users, type LucideIcon } from "lucide-react";
 import type { Permission } from "./auth/permissions";
 
 /** One config drives the whole admin sidebar (TRD section 22.3). Items the person can't use are not rendered at all,
@@ -12,11 +12,14 @@ export const ADMIN_NAV: NavGroup[] = [
     { href: "/admin/members", label: "Member register", icon: Users, permission: "members.view", built: true },
     { href: "/admin/applications", label: "Applications", icon: ClipboardList, permission: "members.view", built: true },
   ] },
-  { label: "Content", items: [
+  { label: "Events and dates", items: [
     { href: "/admin/events", label: "Events", icon: CalendarDays, permission: "events.manage", built: true },
-    { href: "/admin/news", label: "News", icon: Newspaper, permission: "content.edit", built: true },
-    { href: "/admin/calendar", label: "Calendar", icon: CalendarRange, permission: "content.edit", built: true },
-    { href: "/admin/media", label: "Media library", icon: Images, permission: "content.edit", built: true },
+    { href: "/admin/calendar", label: "Calendar", icon: CalendarRange, permission: "calendar.manage", built: true },
+  ] },
+  { label: "Publicity", items: [
+    { href: "/admin/announcements", label: "Announcements", icon: Megaphone, permission: "news.manage", built: true },
+    { href: "/admin/news", label: "News", icon: Newspaper, permission: "news.manage", built: true },
+    { href: "/admin/media", label: "Pictures and gallery", icon: Images, permission: "media.manage", built: true },
   ] },
   { label: "Finance", items: [
     { href: "/admin/finance", label: "Treasurer dashboard", icon: Landmark, permission: "finance.view", built: true },

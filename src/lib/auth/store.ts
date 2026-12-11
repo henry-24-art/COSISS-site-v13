@@ -1,13 +1,13 @@
 import "server-only";
+import { loadJson, registerSaver, scheduleSave } from "../data/persist";
 
-/** In-memory stand-in for the database tables this prototype needs: the audit log, failed sign-in counters and
- *  per-user session versions ("sign out of all devices"). It lives on globalThis so it survives hot reloads,
- *  but it resets when the server restarts. The Go API replaces all of it (audit_logs, rate limiter, sessions). */
+/** Stand-in for three tables until the Go API exists: the audit log and per-user session versions ("sign out of all
+ *  devices"), both saved to .data/audit.json, and failed sign-in counters, which only need to live in memory. */
 
 export type AuditAction =
   | "sign_in" | "sign_in_failed" | "sign_in_blocked" | "sign_in_banned" | "sign_out" | "sign_out_all" | "sign_up"
   | "password_reset_requested" | "email_verified" | "email_verification_sent" | "profile_updated" | "membership_applied" | "payment" | "event_booked"
-  | "invoice_voided" | "payment_recorded" | "ticket_payment_recorded" | "content_saved" | "content_deleted" | "media_uploaded" | "export_members" | "export_payments" | "export_invoices" | "export_audit";
+  | "invoice_voided" | "payment_recorded" | "ticket_payment_recorded" | "roles_changed" | "content_saved" | "content_deleted" | "media_uploaded" | "export_members" | "export_payments" | "export_invoices" | "export_audit";
 
 /** Plain-language names for audit actions, shared by every screen that lists them. */
 export const ACTION_LABEL: Record<AuditAction, string> = {
@@ -15,7 +15,7 @@ export const ACTION_LABEL: Record<AuditAction, string> = {
   sign_out: "Signed out", sign_out_all: "Signed out of all devices", sign_up: "Created an account", password_reset_requested: "Asked for a password reset",
   email_verified: "Verified email", email_verification_sent: "Asked for a new verification link", profile_updated: "Updated profile", membership_applied: "Applied for membership", payment: "Paid an invoice",
   event_booked: "Booked an event", invoice_voided: "Voided an invoice", payment_recorded: "Recorded an offline payment", ticket_payment_recorded: "Recorded a ticket payment",
-  content_saved: "Saved website content", content_deleted: "Deleted website content", media_uploaded: "Uploaded an image",
+  roles_changed: "Changed roles", content_saved: "Saved website content", content_deleted: "Deleted website content", media_uploaded: "Uploaded an image",
   export_members: "Exported members", export_payments: "Exported payments", export_invoices: "Exported invoices", export_audit: "Exported the audit log",
 };
 
@@ -27,28 +27,18 @@ export type AuditEntry = {
 type Store = { audit: AuditEntry[]; attempts: Map<string, number[]>; versions: Map<string, number> };
 const g = globalThis as unknown as { __cosissStore?: Store };
 
-function seed(): Store {
-  const now = Date.now();
-  const sample = (mins: number, userId: string | null, who: string, action: AuditAction, ip: string, device: string, detail?: string): AuditEntry => ({
-    id: crypto.randomUUID(), at: now - mins * 60_000, userId, who, action, ip, device, location: "Blantyre, MW (sample)", detail,
-  });
-  return {
-    audit: [
-      sample(14, "u-001", "Chikondi Banda", "sign_in", "196.216.10.21", "Chrome on Android"),
-      sample(55, null, "unknown@example.com", "sign_in_failed", "41.70.5.77", "Firefox on Windows", "Unknown account"),
-      sample(130, "u-004", "Tadala Mwale", "sign_in", "196.216.10.44", "Edge on Windows"),
-      sample(260, "u-003", "Kondwani Chirwa", "sign_in", "196.216.10.9", "Chrome on Windows"),
-    ].sort((a, b) => b.at - a.at),
-    attempts: new Map(),
-    versions: new Map(),
-  };
+function load(): Store {
+  const saved = loadJson<{ audit: AuditEntry[]; versions: Record<string, number> }>("audit");
+  return { audit: saved?.audit ?? [], attempts: new Map(), versions: new Map(Object.entries(saved?.versions ?? {})) };
 }
 
-export const store: Store = (g.__cosissStore ??= seed());
+export const store: Store = (g.__cosissStore ??= load());
+registerSaver("audit", () => ({ audit: store.audit, versions: Object.fromEntries(store.versions) }));
 
 export function record(entry: Omit<AuditEntry, "id" | "at" | "location"> & { location?: string }) {
   store.audit.unshift({ id: crypto.randomUUID(), at: Date.now(), location: "Unknown", ...entry });
-  if (store.audit.length > 500) store.audit.length = 500;
+  if (store.audit.length > 2000) store.audit.length = 2000;
+  scheduleSave(); // every change in the app is audited, so this also saves the records the change touched
 }
 
 /* ---- AUTH-07: 5 failed sign-ins per 15 minutes, per account and per IP ---- */
@@ -72,7 +62,7 @@ export function noteFailure(keys: string[]) { for (const k of keys) store.attemp
 export function clearFailures(key: string) { store.attempts.delete(key); }
 
 export function sessionVersion(userId: string) { return store.versions.get(userId) ?? 0; }
-export function bumpSessionVersion(userId: string) { store.versions.set(userId, sessionVersion(userId) + 1); }
+export function bumpSessionVersion(userId: string) { store.versions.set(userId, sessionVersion(userId) + 1); scheduleSave(); }
 
 /** "Chrome on Android" from a user-agent string (AUD-01). */
 export function describeDevice(ua: string): string {

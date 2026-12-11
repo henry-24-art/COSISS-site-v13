@@ -11,8 +11,12 @@ const g = globalThis as unknown as { __cosissSetupCode?: string };
 
 export const needsSetup = () => !db.users.some((u) => u.roles.includes("super_admin"));
 
+/** Spaces, quotes and backticks copied along with a code (into Vercel's settings or the form) don't count. */
+const clean = (code: string) => code.trim().replace(/^["'`]+|["'`]+$/g, "").trim().toUpperCase();
+const fixedCode = () => clean(process.env.SETUP_CODE ?? "");
+
 export function setupCode() {
-  if (process.env.SETUP_CODE) return process.env.SETUP_CODE;
+  if (fixedCode()) return fixedCode();
   const secret = process.env.SESSION_PASSWORD;
   if (secret && secret.length >= 32) return createHmac("sha256", secret).update("cosiss-setup-code").digest("hex").slice(0, 10).toUpperCase();
   if (!g.__cosissSetupCode) g.__cosissSetupCode = randomBytes(5).toString("hex").toUpperCase();
@@ -20,12 +24,15 @@ export function setupCode() {
 }
 
 export function announceSetupCode() {
-  if (!needsSetup() || process.env.SETUP_CODE) return;
-  console.info(`[setup] No admin account yet. Open /setup and enter this code: ${setupCode()}`);
+  if (!needsSetup()) return;
+  if (fixedCode()) console.info(`[setup] No admin account yet. Open /setup and enter the code in the SETUP_CODE setting (${fixedCode().length} characters).`);
+  else console.info(`[setup] No admin account yet. Open /setup and enter this code: ${setupCode()}`);
 }
 
 export function codeMatches(given: string) {
-  const a = Buffer.from(given.trim().toUpperCase());
-  const b = Buffer.from(setupCode().toUpperCase());
-  return a.length === b.length && timingSafeEqual(a, b);
+  const a = Buffer.from(clean(given));
+  const b = Buffer.from(clean(setupCode()));
+  const ok = a.length === b.length && timingSafeEqual(a, b);
+  if (!ok) console.warn(`[setup] A code that doesn't match was entered at /setup. Expected: ${fixedCode() ? "the SETUP_CODE setting" : "the code printed in the line above"}.`);
+  return ok;
 }

@@ -14,7 +14,7 @@ export function HeroSection() {
       <Backdrop kind="network" />
       <div className="mx-auto flex min-h-[calc(100svh-76px)] max-w-[1480px] flex-col justify-between px-5 pb-24 pt-10 sm:px-8 lg:px-12 lg:pb-24 lg:pt-14">
         <p className="label flex flex-wrap items-center gap-x-4 gap-y-1 text-foreground/85">
-          MUBAS · Chichiri, Blantyre
+          MUBAS Chichiri, Blantyre
         </p>
 
         <div className="py-10 lg:py-6">

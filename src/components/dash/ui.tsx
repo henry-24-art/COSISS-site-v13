@@ -53,7 +53,7 @@ export function Panel({ title, action, children, className = "", id }: {
 }) {
   const hid = id ?? `p-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   return (
-    <section aria-labelledby={hid} className={`border-t border-border pt-4 ${className}`}>
+    <section aria-labelledby={hid} className={`min-w-0 border-t border-border pt-4 ${className}`}>
       <div className="flex items-baseline justify-between gap-3">
         <h2 id={hid} className="font-display text-xl font-extrabold tracking-tight">{title}</h2>
         {action}

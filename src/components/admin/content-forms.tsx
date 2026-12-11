@@ -189,8 +189,8 @@ export function DateForm({ action, day }: { action: Action; day?: CalendarDay })
         </Field>
         <Field name="audience" label="Who sees it" state={state}>
           <select id="audience" name="audience" className={input} defaultValue={v("audience") || "public"}>
-            <option value="public">Everyone, on the website</option>
-            <option value="members">Signed-in members only</option>
+            <option value="public">Everyone</option>
+            <option value="members">Members only</option>
           </select>
         </Field>
       </div>
@@ -216,10 +216,10 @@ export function AnnouncementForm({ action, item }: { action: Action; item?: Anno
         <textarea id="body" name="body" rows={4} className={area} defaultValue={v("body")} {...inv(state, "body")} />
       </Field>
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field name="audience" label="Who sees it" state={state}>
+        <Field name="audience" label="Who sees it" hint="Everyone also puts it on the website." state={state}>
           <select id="audience" name="audience" className={input} defaultValue={v("audience") || "members"}>
-            <option value="members">Members, in their portal</option>
-            <option value="public">Everyone, on the website too</option>
+            <option value="members">Members only</option>
+            <option value="public">Everyone</option>
           </select>
         </Field>
         <Field name="expires" label="Take it down after" hint="Leave empty to keep it up until you remove it." state={state}>

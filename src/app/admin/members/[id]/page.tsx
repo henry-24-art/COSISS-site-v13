@@ -88,7 +88,7 @@ async function Detail({ params, searchParams }: Props) {
               const locked = r === "super_admin" && !admin.roles.includes("super_admin");
               return (
                 <label key={r} className={`flex items-start gap-3 border-b py-3 ${locked ? "opacity-60" : "cursor-pointer"}`}>
-                  <input type="checkbox" name="roles" value={r} defaultChecked={u.roles.includes(r)} disabled={locked} className="mt-1 size-5 accent-[#315caa]" />
+                  <input type="checkbox" name="roles" value={r} defaultChecked={u.roles.includes(r)} disabled={locked} className="mt-1 size-5 shrink-0 accent-[#315caa]" />
                   <span><span className="font-semibold">{ROLE_LABEL[r]}</span>
                     <span className="block text-sm text-muted-foreground">{r === "super_admin" ? "Everything, including giving roles." : `${ROLE_PERMISSIONS[r].filter((p) => p !== "admin.access").map((p) => PERMISSION_LABEL[p]).join(", ")}.`}{locked ? " Only a super admin can change this." : ""}</span></span>
                 </label>

@@ -24,17 +24,16 @@ export default async function AnnouncementsAdmin({ searchParams }: { searchParam
       {sp.done === "draft" && <Notice tone="info" title="Saved as a draft. Only staff can see it." />}
       {sp.done === "deleted" && <Notice tone="info" title="Announcement removed." />}
       <PageHeader title="Announcements" description="Short notices: a venue change, a deadline, a call for volunteers. Longer stories go under News." />
-      <div className="grid gap-10 xl:grid-cols-[1fr_26rem]">
+      <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <Panel title="Posted">
-          <DataTable caption="Announcements" head={["Title", "Who sees it", "Status", "Posted", ""]} minWidth={620}
+          <DataTable caption="Announcements" head={["Title", "Who sees it", "Status", ""]} minWidth={500}
             empty={all.length === 0 ? <p className="py-6 text-sm text-muted-foreground">Nothing posted yet.</p> : undefined}>
             {all.map((a) => (
               <tr key={a.id}>
-                <td className="p-3"><span className="font-semibold">{a.title}</span><span className="block max-w-md truncate text-xs text-muted-foreground">{a.body}</span></td>
-                <td className="p-3">{a.audience === "public" ? "Everyone" : "Members"}</td>
-                <td className="p-3">{state(a)}{a.expires && <span className="block text-xs text-muted-foreground">until {day(a.expires)}</span>}</td>
-                <td className="whitespace-nowrap p-3">{a.publishedAt ? dayTime(a.publishedAt) : "Not yet"}</td>
-                <td className="p-3"><div className="flex justify-end gap-3 text-sm font-semibold">
+                <td className="p-3"><span className="font-semibold">{a.title}</span><span className="block max-w-[13rem] truncate text-xs text-muted-foreground">{a.body}</span></td>
+                <td className="whitespace-nowrap p-3">{a.audience === "public" ? "Everyone" : "Members"}</td>
+                <td className="p-3">{state(a)}<span className="block whitespace-nowrap text-xs text-muted-foreground">{a.publishedAt ? `Posted ${dayTime(a.publishedAt)}` : "Not posted yet"}</span>{a.expires && <span className="block text-xs text-muted-foreground">Until {day(a.expires)}</span>}</td>
+                <td className="p-3"><div className="flex flex-col items-end gap-1.5 text-sm font-semibold">
                   <Link href={`/admin/announcements?edit=${a.id}`} className="text-primary hover:underline">Edit</Link>
                   <form action={deleteAnnouncementAction.bind(null, a.id)}><button className="text-destructive hover:underline">Remove</button></form>
                 </div></td>

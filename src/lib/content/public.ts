@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { content } from "./store";
+import { syncFromRemote } from "../data/persist";
 import type { Announcement, CalendarDay, MediaItem, NewsPost } from "./types";
 import type { EventRecord } from "../auth/user";
 
@@ -13,6 +14,7 @@ export async function publishedContent() {
   "use cache";
   cacheTag("content");
   cacheLife("minutes");
+  await syncFromRemote();
   const c = content();
   const media = (id: string | null | undefined) => (id ? c.media.find((m) => m.id === id) ?? null : null);
   const events: PublicEvent[] = c.events

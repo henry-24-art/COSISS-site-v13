@@ -6,6 +6,7 @@ import type { FormState } from "../../app/admin/content-actions";
 import { DATE_KINDS, NEWS_CATEGORIES, mediaUrl, type Announcement, type CalendarDay, type MediaItem, type NewsPost } from "../../lib/content/types";
 import type { EventRecord } from "../../lib/auth/user";
 import { btn } from "../dash/ui";
+import { useShrinkImages } from "./shrink-images";
 
 /** Forms for the content manager. Plain labelled fields, the error next to the field it is about, values kept on error. */
 
@@ -72,7 +73,7 @@ export function ImagePicker({ name, label, media, current, state }: { name: stri
         )
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field name={`${name}File`} label="Image file" hint="JPG, PNG, WebP or AVIF, up to 8 MB. It is resized for the web." state={state}>
+          <Field name={`${name}File`} label="Image file" hint="JPG, PNG, WebP or AVIF. It is resized for the web." state={state}>
             <input id={`${name}File`} name={`${name}File`} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="block w-full text-sm file:mr-3 file:h-10 file:cursor-pointer file:rounded-md file:border-0 file:bg-primary file:px-4 file:font-semibold file:text-primary-foreground" {...inv(state, `${name}File`)} />
           </Field>
           <Field name={`${name}Alt`} label="Describe the image" hint="For people who can't see it, for example: Students presenting at the 2026 hackathon." state={state}>
@@ -86,10 +87,12 @@ export function ImagePicker({ name, label, media, current, state }: { name: stri
 }
 
 export function UploadForm({ action }: { action: Action }) {
-  const [state, run, pending] = useActionState(action, null);
+  const [state, run, busy] = useActionState(action, null);
+  const { onSubmit, preparing } = useShrinkImages(run);
+  const pending = busy || preparing;
   return (
-    <form action={run} className="grid gap-4 md:grid-cols-[1fr_1.4fr_auto] md:items-start">
-      <Field name="file" label="Image file" hint="JPG, PNG, WebP or AVIF, up to 8 MB." state={state}>
+    <form action={run} onSubmit={onSubmit} className="grid gap-4 md:grid-cols-[1fr_1.4fr_auto] md:items-start">
+      <Field name="file" label="Image file" hint="JPG, PNG, WebP or AVIF. Large photos are made smaller before they upload." state={state}>
         <input id="file" name="file" type="file" required accept="image/jpeg,image/png,image/webp,image/avif" className="block w-full text-sm file:mr-3 file:h-10 file:cursor-pointer file:rounded-md file:border-0 file:bg-primary file:px-4 file:font-semibold file:text-primary-foreground" {...inv(state, "file")} />
       </Field>
       <Field name="alt" label="Describe the image" hint="Shown to people using screen readers, and when the image can't load." state={state}>
@@ -107,10 +110,12 @@ export function UploadForm({ action }: { action: Action }) {
 }
 
 export function NewsForm({ action, media, post }: { action: Action; media: MediaItem[]; post?: NewsPost }) {
-  const [state, run, pending] = useActionState(action, null);
+  const [state, run, busy] = useActionState(action, null);
+  const { onSubmit, preparing } = useShrinkImages(run);
+  const pending = busy || preparing;
   const v = (k: keyof NewsPost) => state?.values?.[k] ?? (post?.[k] as string | undefined) ?? "";
   return (
-    <form action={run} className="space-y-6" key={state ? JSON.stringify(state.values) : "new"}>
+    <form action={run} onSubmit={onSubmit} className="space-y-6" key={state ? JSON.stringify(state.values) : "new"}>
       <FormError state={state} />
       <Field name="title" label="Title" state={state}><input id="title" name="title" className={`${input} h-12 text-lg font-semibold`} defaultValue={v("title")} {...inv(state, "title")} /></Field>
       <div className="grid gap-6 sm:grid-cols-[14rem_1fr]">
@@ -136,10 +141,12 @@ export function NewsForm({ action, media, post }: { action: Action; media: Media
 }
 
 export function EventForm({ action, media, event }: { action: Action; media: MediaItem[]; event?: EventRecord }) {
-  const [state, run, pending] = useActionState(action, null);
+  const [state, run, busy] = useActionState(action, null);
+  const { onSubmit, preparing } = useShrinkImages(run);
+  const pending = busy || preparing;
   const v = (k: keyof EventRecord) => { const s = state?.values?.[k]; if (s !== undefined) return s; const e = event?.[k]; return e === null || e === undefined ? "" : String(e); };
   return (
-    <form action={run} className="space-y-6" key={state ? JSON.stringify(state.values) : "new"}>
+    <form action={run} onSubmit={onSubmit} className="space-y-6" key={state ? JSON.stringify(state.values) : "new"}>
       <FormError state={state} />
       <Field name="title" label="Title" state={state}><input id="title" name="title" className={`${input} h-12 text-lg font-semibold`} defaultValue={v("title")} {...inv(state, "title")} /></Field>
       <Field name="summary" label="One-line summary" hint="Shown in lists and on the calendar." state={state}><input id="summary" name="summary" className={input} defaultValue={v("summary")} {...inv(state, "summary")} /></Field>

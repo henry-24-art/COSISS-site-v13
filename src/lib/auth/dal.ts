@@ -5,6 +5,7 @@ import { timingSafeEqual, scryptSync } from "node:crypto";
 import { permissionsFor, type Permission } from "./permissions";
 import type { UserRecord } from "./user";
 import { db } from "../data/db";
+import { syncFromRemote } from "../data/persist";
 import { readSession } from "./session";
 import { sessionVersion } from "./store";
 import type { Identifier } from "./schemas";
@@ -46,6 +47,7 @@ export function verifyPassword(user: UserRecord | undefined, password: string): 
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const session = await readSession();
   if (!session) return null;
+  await syncFromRemote(); // with Redis: take any records another server instance saved since
   const user = db.users.find((u) => u.id === session.userId);
   if (!user || banActive(user) || sessionVersion(user.id) !== session.v) return null;
   return toCurrent(user);

@@ -1,42 +1,39 @@
-import { mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync, existsSync } from "node:fs";
+import "server-only";
+import { mkdirSync, unlinkSync, writeFileSync, existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
+import { del, get, put } from "@vercel/blob";
+import { DATA_DIR, loadJson, registerSaver, scheduleSave } from "../data/persist";
 import type { EventRecord } from "../auth/user";
 import { localStamp } from "../format";
 import type { Announcement, CalendarDay, MediaItem, NewsPost } from "./types";
 
-/** Content store for news, events, calendar days and the media library.
- *  Kept on local disk, as the TRD (section 3.5) plans for production: one JSON file plus a folder of images under
- *  CONTENT_DIR (default ./.data). It starts empty: nothing appears on the site or in the portal until an admin publishes it. */
+/** Content store for news, announcements, events, calendar days and the media library.
+ *  The text is one document saved with the other records (lib/data/persist.ts: a JSON file under CONTENT_DIR, or
+ *  Redis on Vercel). Images go to Vercel Blob when a Blob store is connected, otherwise to CONTENT_DIR/media.
+ *  It starts empty: nothing appears on the site or in the portal until an admin publishes it. */
 
 type Content = { news: NewsPost[]; announcements: Announcement[]; events: EventRecord[]; dates: CalendarDay[]; media: MediaItem[] };
 
-const DIR = process.env.CONTENT_DIR || join(process.cwd(), ".data");
-const FILE = join(DIR, "content.json");
-export const MEDIA_DIR = join(DIR, "media");
+export const MEDIA_DIR = join(DATA_DIR, "media");
+/** Connecting a Blob store in Vercel sets BLOB_STORE_ID (sign-in is automatic there); elsewhere a read-write token works. */
+export const BLOB = !!(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
 
 const g = globalThis as unknown as { __cosissContent?: Content };
 
-function load(): Content {
-  try {
-    const raw = JSON.parse(readFileSync(FILE, "utf8")) as Partial<Content>;
-    return { news: raw.news ?? [], announcements: raw.announcements ?? [], events: raw.events ?? [], dates: raw.dates ?? [], media: raw.media ?? [] };
-  } catch {
-    return { news: [], announcements: [], events: [], dates: [], media: [] };
-  }
-}
+const normalise = (raw: Partial<Content> | null): Content => ({
+  news: raw?.news ?? [], announcements: raw?.announcements ?? [], events: raw?.events ?? [], dates: raw?.dates ?? [], media: raw?.media ?? [],
+});
 
 export function content(): Content {
-  return (g.__cosissContent ??= load());
+  return (g.__cosissContent ??= normalise(loadJson<Partial<Content>>("content")));
 }
+// Another server instance saved newer content: take it in place, so every module keeps the same object.
+registerSaver("content", () => content(), (v) => { Object.assign(content(), normalise(v as Partial<Content>)); });
 
-function save() {
-  mkdirSync(DIR, { recursive: true });
-  const tmp = `${FILE}.tmp`;
-  writeFileSync(tmp, JSON.stringify(content(), null, 2));
-  renameSync(tmp, FILE);
-}
+const save = scheduleSave;
 
 const now = localStamp;
 const shortId = () => randomUUID().replace(/-/g, "").slice(0, 12);
@@ -53,20 +50,58 @@ export function slugify(title: string) {
 export const MAX_UPLOAD = 8 * 1024 * 1024;
 const ALLOWED = new Set(["jpeg", "png", "webp", "avif", "gif"]);
 
+const blobPath = (file: string) => `media/${file}`;
+const g2 = globalThis as unknown as { __cosissBlobAccess?: "public" | "private" };
+
+/** A Blob store is either public or private, chosen when it is made. Try public first and remember what worked. */
+async function putBlob(full: [string, Buffer], small: [string, Buffer]): Promise<NonNullable<MediaItem["blob"]>> {
+  const order: ("public" | "private")[] = g2.__cosissBlobAccess === "private" ? ["private", "public"] : ["public", "private"];
+  let first: unknown;
+  for (const access of order) {
+    try {
+      const opts = { access, contentType: "image/webp", addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 31536000 };
+      const a = await put(blobPath(full[0]), full[1], opts);
+      const b = await put(blobPath(small[0]), small[1], opts);
+      g2.__cosissBlobAccess = access;
+      return { access, full: a.url, small: b.url };
+    } catch (e) { first ??= e; }
+  }
+  console.error("[media] Could not save the image to Vercel Blob:", first);
+  throw new Error("The image could not be saved to image storage. Try again in a minute; if it keeps failing, check the Blob store in Vercel.");
+}
+
 /** Checks the bytes really are an image, strips metadata, and stores a 1600px and a 640px WebP. */
 export async function saveUpload(file: File, alt: string, by: string): Promise<MediaItem> {
   if (file.size > MAX_UPLOAD) throw new Error("That image is larger than 8 MB.");
+  if (!BLOB && process.env.VERCEL) throw new Error("Image storage isn't set up yet. In Vercel, open this project's Storage tab, add a Blob store, then redeploy.");
   const buf = Buffer.from(await file.arrayBuffer());
   const meta = await sharp(buf).metadata().catch(() => null);
   if (!meta?.format || !ALLOWED.has(meta.format)) throw new Error("Upload a JPG, PNG, WebP or AVIF image.");
   const id = `m${shortId()}`;
-  mkdirSync(MEDIA_DIR, { recursive: true });
-  const full = await sharp(buf).rotate().resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 80 }).toFile(join(MEDIA_DIR, `${id}.webp`));
-  await sharp(buf).rotate().resize({ width: 640, withoutEnlargement: true }).webp({ quality: 76 }).toFile(join(MEDIA_DIR, `${id}-640.webp`));
-  const item: MediaItem = { id, alt, width: full.width, height: full.height, bytes: full.size, original: file.name.slice(0, 120), uploadedAt: now(), uploadedBy: by };
+  const full = await sharp(buf).rotate().resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer({ resolveWithObject: true });
+  const small = await sharp(buf).rotate().resize({ width: 640, withoutEnlargement: true }).webp({ quality: 76 }).toBuffer();
+  const files: [string, Buffer][] = [[`${id}.webp`, full.data], [`${id}-640.webp`, small]];
+  let blob: MediaItem["blob"];
+  if (BLOB) blob = await putBlob(files[0], files[1]);
+  else {
+    mkdirSync(MEDIA_DIR, { recursive: true });
+    for (const [name, body] of files) writeFileSync(join(MEDIA_DIR, name), body);
+  }
+  const item: MediaItem = { id, alt, width: full.info.width, height: full.info.height, bytes: full.info.size, original: file.name.slice(0, 120), uploadedAt: now(), uploadedBy: by, ...(blob && { blob }) };
   content().media.unshift(item);
   save();
   return item;
+}
+
+/** The bytes of one stored image file ("m…webp" or "m…-640.webp"), wherever it was saved, or null. */
+export async function readMedia(file: string): Promise<ReadableStream<Uint8Array> | Uint8Array | null> {
+  const id = file.replace(/(-640)?\.webp$/, "");
+  const item = content().media.find((m) => m.id === id);
+  if (item?.blob) {
+    const res = await get(file.endsWith("-640.webp") ? item.blob.small : item.blob.full, { access: item.blob.access }).catch((e) => { console.error("[media] Could not read from Vercel Blob:", e); return null; });
+    return res && res.statusCode === 200 ? res.stream : null;
+  }
+  try { return new Uint8Array(await readFile(join(MEDIA_DIR, file))); } catch { return null; }
 }
 
 export function updateMedia(id: string, patch: Pick<MediaItem, "alt" | "gallery" | "caption">) {
@@ -85,13 +120,14 @@ export function mediaUsage(id: string) {
   ];
 }
 
-export function deleteMedia(id: string) {
+export async function deleteMedia(id: string) {
   const c = content();
   const i = c.media.findIndex((x) => x.id === id);
   if (i < 0) return false;
-  c.media.splice(i, 1);
-  for (const f of [`${id}.webp`, `${id}-640.webp`]) { const p = join(MEDIA_DIR, f); if (existsSync(p)) unlinkSync(p); }
+  const [item] = c.media.splice(i, 1);
   save();
+  if (item.blob) await del([item.blob.full, item.blob.small]).catch((e) => console.error("[media] Could not delete from Vercel Blob:", e));
+  else for (const f of [`${id}.webp`, `${id}-640.webp`]) { const p = join(MEDIA_DIR, f); if (existsSync(p)) unlinkSync(p); }
   return true;
 }
 

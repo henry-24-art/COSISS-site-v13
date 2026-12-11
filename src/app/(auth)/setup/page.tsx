@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { AuthHeader, AuthSwitch } from "../../../components/auth/auth-header";
 import { SetupForm } from "../../../components/auth/setup-form";
 import { announceSetupCode, needsSetup } from "../../../lib/auth/setup";
+import { syncFromRemote } from "../../../lib/data/persist";
 
 export const metadata: Metadata = { title: "Set up COSISS | COSISS", robots: { index: false } };
 
@@ -25,6 +26,7 @@ export default function SetupPage() {
 
 async function Body() {
   await connection();
+  await syncFromRemote();
   if (!needsSetup()) return <p className="text-center text-sm text-muted-foreground">Setup is done: an admin account already exists. Ask a super admin if you need a role.</p>;
   announceSetupCode();
   return <SetupForm />;

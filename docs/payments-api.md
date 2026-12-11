@@ -9,7 +9,7 @@ There are two modes, chosen by the server's environment:
 
 | Mode | When | What the donor does |
 | --- | --- | --- |
-| Pay the Treasurer | `PAYCHANGU_SECRET_KEY` is not set (today) | Gets a reference such as `DON-2026-00001` and pays the Treasurer in cash or by mobile money. The Treasurer records it under **Admin > Finance > Donations**. |
+| Pay the Treasurer | `PAYCHANGU_SECRET_KEY` is not set (today) | Gets a reference such as `DON-2026-00001` and pays the Treasurer in cash or by mobile money. The Treasurer records it under **Staff portal > Donations**. |
 | Online (PayChangu) | `PAYCHANGU_SECRET_KEY` is set | Is sent to PayChangu's hosted checkout (Airtel Money, TNM Mpamba, card). The site confirms the payment with PayChangu and marks the donation paid. |
 
 The code for the provider sits behind one interface (`src/lib/payments/provider.ts`), with PayChangu in
@@ -98,7 +98,8 @@ then sends the donor to `/donate/thanks?ref=...`. You don't call it yourself.
 ## Switching on PayChangu
 
 1. In the PayChangu dashboard, copy the secret key and the webhook secret, and set the webhook URL above.
-2. Set these on the server and restart it:
+2. Set these on the server and restart it (on Vercel: **Settings** > **Environment Variables**, then redeploy; see
+   [deploy-vercel.md](deploy-vercel.md)):
 
 ```
 PAYCHANGU_SECRET_KEY=sk_live_...
@@ -106,14 +107,15 @@ PAYCHANGU_WEBHOOK_SECRET=...
 SITE_URL=https://cosiss.example   # the site's public address, used in the checkout's return links
 ```
 
-3. Make a small test donation. It should appear under **Admin > Finance > Donations** as paid, and as income
+3. Make a small test donation. It should appear under **Staff portal > Donations** as paid, and as income
    under "Donations" on the Treasurer dashboard.
 
 `PAYCHANGU_API_URL` (default `https://api.paychangu.com`) only needs setting for a test double.
 
 ## Where donations show up
 
-- **Admin > Finance > Donations** (Treasurer, Admin, Super admin): every donation with name, phone, student or not,
-  amount and status. Record cash or direct mobile money, cancel pledges that never came, export CSV.
+- **Staff portal > Donations** (Treasurer and Super admin): every donation with name, phone, student or not,
+  amount and status. Record cash, bank or direct mobile money, cancel pledges that never came, export CSV.
+  How the Treasurer uses it: [donations.md](donations.md).
 - **Treasurer dashboard**: paid donations count as income, under the source "Donations".
 - **Audit log**: donations started, paid online, recorded, cancelled and exported.

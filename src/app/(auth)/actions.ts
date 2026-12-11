@@ -8,6 +8,7 @@ import { banActive, findUser, getCurrentUser, verifyPassword } from "../../lib/a
 import { createSession, destroySession } from "../../lib/auth/session";
 import { issueVerification } from "../../lib/auth/verify";
 import { codeMatches, needsSetup } from "../../lib/auth/setup";
+import { syncFromRemote } from "../../lib/data/persist";
 import { siteOrigin } from "../../lib/site-origin";
 import { bumpSessionVersion, checkLimit, clearFailures, describeDevice, noteFailure, record, sessionVersion } from "../../lib/auth/store";
 import { permissionsFor } from "../../lib/auth/permissions";
@@ -23,6 +24,7 @@ function safeNext(next: string | undefined): string | null {
 }
 
 async function requestInfo() {
+  await syncFromRemote(); // every action here reads accounts, so pick up any another server instance saved
   const h = await headers();
   return {
     ip: h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "127.0.0.1",

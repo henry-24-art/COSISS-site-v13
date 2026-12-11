@@ -48,21 +48,22 @@ const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 const addDays = (iso: string, days: number) => { const d = new Date(iso); d.setUTCDate(d.getUTCDate() + days); return isoDay(d); };
 
 type Saved = Omit<Db, "events">;
-function load(): Db {
-  const saved = loadJson<Saved>("records");
-  return {
-    users: saved?.users ?? [], invoices: saved?.invoices ?? [], payments: saved?.payments ?? [], events: [],
-    bookings: saved?.bookings ?? [], applications: saved?.applications ?? [], donations: saved?.donations ?? [],
-    seq: { invoice: 0, ticket: 1, member: 0, pay: 0, donation: 0, ...saved?.seq },
-  };
-}
+const fromSaved = (saved: Partial<Saved> | null): Saved => ({
+  users: saved?.users ?? [], invoices: saved?.invoices ?? [], payments: saved?.payments ?? [],
+  bookings: saved?.bookings ?? [], applications: saved?.applications ?? [], donations: saved?.donations ?? [], // donations: added in v13
+  seq: { invoice: 0, ticket: 1, member: 0, pay: 0, donation: 0, ...saved?.seq },
+});
 
-export const db: Db = (g.__cosissDb ??= load());
+export const db: Db = (g.__cosissDb ??= { ...fromSaved(loadJson<Saved>("records")), events: [] });
 // Events live in the content store, so the admin console, the portal and the public site all read the same list.
 Object.defineProperty(db, "events", { get: () => content().events, configurable: true, enumerable: false });
-db.donations ??= []; // records saved before donations existed
+db.donations ??= []; // an instance that was already running before donations existed
 db.seq.donation ??= 0;
-registerSaver("records", () => ({ users: db.users, invoices: db.invoices, payments: db.payments, bookings: db.bookings, applications: db.applications, donations: db.donations, seq: db.seq } satisfies Saved));
+registerSaver(
+  "records",
+  () => ({ users: db.users, invoices: db.invoices, payments: db.payments, bookings: db.bookings, applications: db.applications, donations: db.donations, seq: db.seq } satisfies Saved),
+  (v) => { Object.assign(db, fromSaved(v as Partial<Saved>)); }, // newer records saved by another server instance
+);
 /** Call after changing records outside the write functions below. */
 export const saveRecords = scheduleSave;
 

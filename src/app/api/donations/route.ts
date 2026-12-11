@@ -5,6 +5,7 @@ import { overLimit, record } from "../../../lib/auth/store";
 import { activeProvider } from "../../../lib/payments/provider";
 import { apiError, clientOf, json } from "../../../lib/payments/request";
 import { siteOrigin } from "../../../lib/site-origin";
+import { syncFromRemote } from "../../../lib/data/persist";
 
 /** POST /api/donations: start a donation. Anyone can call it; no account needed.
  *  Body (JSON): { name, phone, donorType: "student" | "non_student", occupation?, amount }  (amount in whole MWK)
@@ -24,6 +25,7 @@ export async function POST(req: Request) {
   }
 
   const provider = activeProvider();
+  await syncFromRemote(); // the next reference number comes from the saved records
   const d = createDonation(parsed.data, provider ? "paychangu" : "manual");
   record({ userId: null, who: d.name, action: "donation_started", ip, device, detail: `${d.ref}, MWK ${d.amount}, ${provider ? "online" : "pay the Treasurer"}` });
 

@@ -77,7 +77,7 @@ export async function updateMediaAction(id: string, fd: FormData) {
 export async function deleteMediaAction(id: string) {
   const admin = await requireAdmin("/admin/media", "media.manage");
   if (store.mediaUsage(id).length) redirect(`/admin/media?error=in-use&id=${id}`);
-  store.deleteMedia(id);
+  await store.deleteMedia(id);
   record({ userId: admin.id, who: admin.name, action: "content_deleted", ...(await who()), detail: `Image ${id}` });
   refresh();
   redirect("/admin/media?done=deleted");

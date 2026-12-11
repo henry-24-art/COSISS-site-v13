@@ -15,6 +15,8 @@ export type MediaItem = {
   original: string; uploadedAt: string; uploadedBy: string;
   /** Shown in the public photo gallery, with an optional caption. */
   gallery?: boolean; caption?: string;
+  /** Set when the files are in Vercel Blob rather than on the server's disk: the store's access and the two files' addresses. */
+  blob?: { access: "public" | "private"; full: string; small: string };
 };
 
 /** A short notice from the publicity secretary. Shows until it expires (or for good when there is no end date). */

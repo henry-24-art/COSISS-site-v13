@@ -1,3 +1,4 @@
+import "server-only";
 import { randomBytes, createHash } from "node:crypto";
 import { userById } from "../data/db";
 import { loadJson, registerSaver, scheduleSave } from "../data/persist";
@@ -10,7 +11,11 @@ import { loadJson, registerSaver, scheduleSave } from "../data/persist";
 type Pending = { userId: string; hash: string; expires: number };
 const g = globalThis as unknown as { __cosissVerify?: Pending[] };
 const pending = (g.__cosissVerify ??= (loadJson<Pending[]>("verify") ?? []).filter((p) => p.expires > Date.now()));
-registerSaver("verify", () => pending.filter((p) => p.expires > Date.now()));
+registerSaver(
+  "verify",
+  () => pending.filter((p) => p.expires > Date.now()),
+  (v) => { pending.splice(0, pending.length, ...((v as Pending[]) ?? [])); }, // saved by another server instance
+);
 const sha = (t: string) => createHash("sha256").update(t).digest("hex");
 
 export function issueVerification(userId: string, origin: string) {

@@ -2,7 +2,8 @@ import "server-only";
 import { loadJson, registerSaver, scheduleSave } from "../data/persist";
 
 /** Stand-in for three tables until the Go API exists: the audit log and per-user session versions ("sign out of all
- *  devices"), both saved to .data/audit.json, and failed sign-in counters, which only need to live in memory. */
+ *  devices"), both saved as the "audit" document (lib/data/persist.ts), and failed sign-in counters, which only live
+ *  in memory (on Vercel, per server instance). */
 
 export type AuditAction =
   | "sign_in" | "sign_in_failed" | "sign_in_blocked" | "sign_in_banned" | "sign_out" | "sign_out_all" | "sign_up"
@@ -28,13 +29,15 @@ export type AuditEntry = {
 type Store = { audit: AuditEntry[]; attempts: Map<string, number[]>; versions: Map<string, number> };
 const g = globalThis as unknown as { __cosissStore?: Store };
 
-function load(): Store {
-  const saved = loadJson<{ audit: AuditEntry[]; versions: Record<string, number> }>("audit");
-  return { audit: saved?.audit ?? [], attempts: new Map(), versions: new Map(Object.entries(saved?.versions ?? {})) };
-}
+type Saved = { audit: AuditEntry[]; versions: Record<string, number> };
+const fromSaved = (saved: Partial<Saved> | null) => ({ audit: saved?.audit ?? [], versions: new Map(Object.entries(saved?.versions ?? {})) });
 
-export const store: Store = (g.__cosissStore ??= load());
-registerSaver("audit", () => ({ audit: store.audit, versions: Object.fromEntries(store.versions) }));
+export const store: Store = (g.__cosissStore ??= { ...fromSaved(loadJson<Saved>("audit")), attempts: new Map() });
+registerSaver(
+  "audit",
+  () => ({ audit: store.audit, versions: Object.fromEntries(store.versions) }),
+  (v) => { Object.assign(store, fromSaved(v as Partial<Saved>)); }, // saved by another server instance; attempts stay local
+);
 
 export function record(entry: Omit<AuditEntry, "id" | "at" | "location"> & { location?: string }) {
   store.audit.unshift({ id: crypto.randomUUID(), at: Date.now(), location: "Unknown", ...entry });

@@ -7,12 +7,14 @@ import { donationByRef } from "../../../../lib/data/donations";
 import { syncDonation } from "../../../../lib/payments/sync";
 import { MANUAL_INSTRUCTIONS } from "../../../../lib/donations/schema";
 import { dayTime, mwk } from "../../../../lib/format";
+import { syncFromRemote } from "../../../../lib/data/persist";
 
 export const metadata: Metadata = { title: "Your donation | COSISS", robots: { index: false } };
 
 /** Shows where one donation stands. Anyone holding the reference can open this, so it shows no name or phone. */
 async function Status({ search }: { search: Promise<Record<string, string | string[] | undefined>> }) {
   await connection();
+  await syncFromRemote();
   const sp = await search;
   const ref = String(sp.ref ?? sp.tx_ref ?? "").toUpperCase();
   const d = ref ? donationByRef(ref) : undefined;

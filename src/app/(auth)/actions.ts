@@ -1,0 +1,90 @@
+"use server";
+
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { signInSchema, normaliseIdentifier } from "../../lib/auth/schemas";
+import { banActive, findUser, getCurrentUser, verifyPassword } from "../../lib/auth/dal";
+import { createSession, destroySession } from "../../lib/auth/session";
+import { bumpSessionVersion, checkLimit, clearFailures, describeDevice, noteFailure, record, sessionVersion } from "../../lib/auth/store";
+import { permissionsFor } from "../../lib/auth/permissions";
+
+export type SignInResult =
+  | { status: "ok"; to: string; scene: "account" | "admin" }
+  | { status: "error"; message: string; field?: "identifier" | "password" };
+
+/** Only send people to pages inside the site's signed-in areas (stops open redirects). */
+function safeNext(next: string | undefined): string | null {
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return null;
+  return /^\/(account|admin|home)(\/|\?|#|$)/.test(next) ? next : null;
+}
+
+async function requestInfo() {
+  const h = await headers();
+  return {
+    ip: h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "127.0.0.1",
+    device: describeDevice(h.get("user-agent") ?? ""),
+  };
+}
+
+export async function signIn(values: unknown, next?: string): Promise<SignInResult> {
+  const parsed = signInSchema.safeParse(values);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    return { status: "error", message: issue.message, field: issue.path[0] === "password" ? "password" : "identifier" };
+  }
+  const { ip, device } = await requestInfo();
+  const id = normaliseIdentifier(parsed.data.identifier);
+  const keys = [`acct:${id.value}`, `ip:${ip}`];
+
+  const limit = checkLimit(keys); // AUTH-07
+  if (limit.blocked) {
+    record({ userId: null, who: id.value, action: "sign_in_blocked", ip, device, detail: "Rate limit reached" });
+    return { status: "error", message: `Too many sign-in attempts. Please wait ${limit.retryMinutes} minute${limit.retryMinutes === 1 ? "" : "s"} and try again.` };
+  }
+
+  const user = findUser(id);
+  const valid = verifyPassword(user, parsed.data.password);
+  if (!user || !valid) {
+    noteFailure(keys);
+    record({ userId: user?.id ?? null, who: user?.name ?? id.value, action: "sign_in_failed", ip, device, detail: user ? "Wrong password" : "Unknown account" });
+    // The same message for "no such account" and "wrong password", so the form never reveals which accounts exist.
+    return { status: "error", message: "We couldn't sign you in with those details. Check them and try again." };
+  }
+
+  if (banActive(user)) { // AUD-05: refuse, with a message
+    record({ userId: user.id, who: user.name, action: "sign_in_banned", ip, device, detail: user.ban?.reason });
+    const until = user.ban?.until ? ` until ${new Date(user.ban.until).toLocaleDateString("en-GB", { dateStyle: "long" })}` : "";
+    return { status: "error", message: `This account is suspended${until}. Reason: ${user.ban?.reason} If you think this is a mistake, contact the society executive.` };
+  }
+
+  clearFailures(keys[0]);
+  await createSession(user.id, sessionVersion(user.id));
+  record({ userId: user.id, who: user.name, action: "sign_in", ip, device });
+
+  const isAdmin = permissionsFor(user.roles).includes("admin.access");
+  const to = safeNext(next) ?? (isAdmin ? "/admin" : "/account");
+  return { status: "ok", to, scene: to.startsWith("/admin") ? "admin" : "account" };
+}
+
+/** AUTH-08: sign out on this device. */
+export async function signOut(): Promise<void> {
+  const user = await getCurrentUser();
+  if (user) {
+    const { ip, device } = await requestInfo();
+    record({ userId: user.id, who: user.name, action: "sign_out", ip, device });
+  }
+  await destroySession();
+  redirect("/home");
+}
+
+/** AUTH-08: sign out on every device (every older session cookie stops working). */
+export async function signOutEverywhere(): Promise<void> {
+  const user = await getCurrentUser();
+  if (user) {
+    const { ip, device } = await requestInfo();
+    bumpSessionVersion(user.id);
+    record({ userId: user.id, who: user.name, action: "sign_out_all", ip, device });
+  }
+  await destroySession();
+  redirect("/sign-in?signedout=all");
+}

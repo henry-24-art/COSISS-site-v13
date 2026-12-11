@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, Banknote, CalendarDays, ClipboardList, History, ReceiptText, ShieldAlert, UserCheck, Users } from "lucide-react";
+import { AlertTriangle, Banknote, CalendarDays, ClipboardList, HandHeart, History, ReceiptText, ShieldAlert, UserCheck, Users } from "lucide-react";
 import { requireAdmin } from "../../lib/auth/dal";
 import { ACTION_LABEL, recentFailures, store } from "../../lib/auth/store";
 import { db, eventStats } from "../../lib/data/db";
@@ -28,12 +28,14 @@ export default async function AdminHome() {
   const drafts = c.news.filter((n) => n.status === "draft").length;
   const photos = c.media.filter((m) => m.gallery).length;
   const toReview = upcoming.reduce((sum, e) => sum + eventStats(e.id).applied, 0);
+  const donationsWaiting = db.donations.filter((d) => d.status === "pending" && d.provider === "manual").length;
 
   const todo = [
     can("members.view") && pendingApps > 0 && { href: "/admin/applications", text: `${plural(pendingApps, "membership application")} waiting for payment`, Icon: ClipboardList },
     can("finance.view") && fin.review.length > 0 && { href: "/admin/finance?status=needs_review", text: `${plural(fin.review.length, "payment")} to review (paid after the place hold expired)`, Icon: AlertTriangle },
     can("finance.view") && overdue > 0 && { href: "/admin/invoices?status=overdue", text: `${plural(overdue, "overdue invoice")}`, Icon: ReceiptText },
     can("finance.view") && fin.pending.length > 0 && { href: "/admin/finance?status=pending", text: `${plural(fin.pending.length, "payment")} still pending after 15 minutes`, Icon: Banknote },
+    can("payments.record") && donationsWaiting > 0 && { href: "/admin/donations?status=pending", text: `${plural(donationsWaiting, "donation")} waiting for you to record the payment`, Icon: HandHeart },
     can("events.manage") && toReview > 0 && { href: "/admin/events", text: `${plural(toReview, "event application")} to review`, Icon: CalendarDays },
     can("events.manage") && draftEvents > 0 && { href: "/admin/events", text: `${plural(draftEvents, "event")} still in draft`, Icon: CalendarDays },
     can("news.manage") && drafts > 0 && { href: "/admin/news", text: `${plural(drafts, "article")} still in draft`, Icon: ClipboardList },

@@ -8,6 +8,7 @@ import { describeDevice, record } from "../../lib/auth/store";
 import { localStamp } from "../../lib/format";
 import { db, nextTicketRef, saveRecords, settleInvoice, userById, voidInvoice, type Channel } from "../../lib/data/db";
 import { ROLE_LABEL, STAFF_ROLES, type RoleId } from "../../lib/auth/permissions";
+import { donationByRef, markDonationPaid, setDonationStatus } from "../../lib/data/donations";
 
 async function who() {
   const h = await headers();
@@ -48,6 +49,27 @@ export async function recordTicketPaymentAction(bookingId: string, formData: For
   record({ userId: admin.id, who: admin.name, action: "ticket_payment_recorded", ...(await who()), detail: `${u.name}, ${ev.title}: ${channel}, MWK ${b.price}` });
   revalidatePath("/", "layout");
   redirect(`/admin/events/${ev.id}?tab=bookings&done=ticket-paid`);
+}
+
+/** A donor paid the Treasurer directly (cash, mobile money to the Treasurer's number, or a bank deposit). Audited. */
+export async function recordDonationAction(ref: string, formData: FormData) {
+  const admin = await requireAdmin("/admin/donations", "payments.record");
+  const d = donationByRef(ref);
+  if (!d) redirect("/admin/donations");
+  const picked = String(formData.get("channel"));
+  const channel: Channel = picked === "Airtel Money" || picked === "TNM Mpamba" || picked === "Bank" ? picked : "Cash";
+  if (markDonationPaid(d, { channel, recordedBy: admin.name })) record({ userId: admin.id, who: admin.name, action: "donation_recorded", ...(await who()), detail: `${d.ref}, ${d.name}: ${channel}, MWK ${d.amount}` });
+  revalidatePath("/", "layout");
+  redirect("/admin/donations?done=recorded");
+}
+
+/** A pledge that was never paid. Paid donations can't be cancelled. Audited. */
+export async function cancelDonationAction(ref: string) {
+  const admin = await requireAdmin("/admin/donations", "payments.record");
+  const d = donationByRef(ref);
+  if (d && setDonationStatus(d, "cancelled", `Cancelled by ${admin.name}`)) record({ userId: admin.id, who: admin.name, action: "donation_cancelled", ...(await who()), detail: `${d.ref}, ${d.name}, MWK ${d.amount}` });
+  revalidatePath("/", "layout");
+  redirect("/admin/donations?done=cancelled");
 }
 
 /** Staff roles are given here (ACL-02). Member and Registered come from the membership itself, so they aren't edited.

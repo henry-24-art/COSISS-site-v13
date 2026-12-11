@@ -23,6 +23,8 @@ export function Footer() {
                 <Link href={l.href} className="draw-line pb-0.5 hover:text-white">{l.label}</Link>
               </li>
             ))}
+            <li><Link href="/gallery" className="draw-line pb-0.5 hover:text-white">Gallery</Link></li>
+            <li><Link href="/donate" className="draw-line pb-0.5 font-bold text-[#e8c35a] hover:text-white">Donate</Link></li>
           </ul>
         </nav>
         <div>

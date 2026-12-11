@@ -63,8 +63,8 @@ async function Finance({ searchParams }: { searchParams: SP }) {
         <form method="get" className="flex flex-wrap gap-3">
           <input type="hidden" name="period" value={period} />
           <label><span className="sr-only">Status</span><select name="status" defaultValue={f.status} className={field}><option value="">All statuses</option><option value="successful">Successful</option><option value="pending">Pending</option><option value="failed">Failed</option><option value="needs_review">Needs review</option><option value="refunded">Refunded</option></select></label>
-          <label><span className="sr-only">Source</span><select name="source" defaultValue={f.source} className={field}><option value="">All sources</option><option value="membership">Membership</option><option value="event">Events</option><option value="other">Other income</option></select></label>
-          <label><span className="sr-only">Channel</span><select name="channel" defaultValue={f.channel} className={field}><option value="">All channels</option>{["Airtel Money", "TNM Mpamba", "Card", "Cash", "Bank"].map((c) => <option key={c}>{c}</option>)}</select></label>
+          <label><span className="sr-only">Source</span><select name="source" defaultValue={f.source} className={field}><option value="">All sources</option><option value="membership">Membership</option><option value="event">Events</option><option value="donation">Donations</option><option value="other">Other income</option></select></label>
+          <label><span className="sr-only">Channel</span><select name="channel" defaultValue={f.channel} className={field}><option value="">All channels</option>{["Airtel Money", "TNM Mpamba", "Card", "Online", "Cash", "Bank"].map((c) => <option key={c}>{c}</option>)}</select></label>
           <button className={btn.dark + " h-11"}>Apply</button>
         </form>
         <DataTable caption="Payments" head={["When", "What happened", "Channel", "Reference", "Amount", "Status"]} minWidth={860}

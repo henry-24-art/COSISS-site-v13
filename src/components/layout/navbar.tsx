@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Menu } from "lucide-react";
+import { HeartHandshake, Menu } from "lucide-react";
 import { Button } from "../ui/button";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "../ui/sheet";
 import { LogoMark } from "../shared/logo-mark";
@@ -41,13 +41,11 @@ export function Navbar({ desktopAuth, mobileAuth }: { desktopAuth: React.ReactNo
         </ul>
 
         <div className="flex items-center gap-2">
+          <Link href="/donate" className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm font-bold text-foreground/80 hover:text-foreground md:inline-flex">
+            <HeartHandshake className="size-4 text-accent" aria-hidden="true" /> Donate
+          </Link>
+          {/* Sign in and Join COSISS for visitors; Account, portal and Sign out once signed in. */}
           {desktopAuth}
-          <Button
-            asChild
-            variant="gold" className="cosiss-join-btn cosiss-btn-motion h-11 rounded-full px-6 font-sans text-sm font-bold"
-          >
-            <Link href="/sign-up">Join COSISS</Link>
-          </Button>
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="outline" size="icon" className="xl:hidden" aria-label="Open menu">
@@ -68,6 +66,11 @@ export function Navbar({ desktopAuth, mobileAuth }: { desktopAuth: React.ReactNo
                     </SheetClose>
                   </li>
                 ))}
+                <li>
+                  <SheetClose asChild>
+                    <Link href="/donate" className="block border-b py-4 font-sans text-3xl font-extrabold tracking-tight">Donate</Link>
+                  </SheetClose>
+                </li>
                 {/* Not wrapped in SheetClose: it streams in through Suspense, so it isn't a single element (that made a button inside a button). */}
                 <li>{mobileAuth}</li>
                 <li className="pt-4">

@@ -145,7 +145,7 @@ export function EmptyState({ title, children, action }: { icon?: React.ReactNode
 /** Table shell for both areas: ruled top and bottom, no card around it. */
 export function DataTable({ caption, head, children, minWidth = 680, empty }: { caption: string; head: string[]; children: React.ReactNode; minWidth?: number; empty?: React.ReactNode }) {
   return (
-    <div className="overflow-x-auto border-b">
+    <div className="relative overflow-x-auto border-b">
       <table className="w-full text-left text-sm" style={{ minWidth }}>
         <caption className="sr-only">{caption}</caption>
         <thead className="border-b border-foreground/80 text-xs font-semibold text-muted-foreground"><tr>{head.map((h) => <th key={h} scope="col" className="px-3 pb-2.5 pt-1 first:pl-0">{h}</th>)}</tr></thead>

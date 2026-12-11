@@ -7,7 +7,7 @@ import { loadJson, registerSaver, scheduleSave } from "../data/persist";
 export type AuditAction =
   | "sign_in" | "sign_in_failed" | "sign_in_blocked" | "sign_in_banned" | "sign_out" | "sign_out_all" | "sign_up"
   | "password_reset_requested" | "email_verified" | "email_verification_sent" | "profile_updated" | "membership_applied" | "payment" | "event_booked"
-  | "invoice_voided" | "payment_recorded" | "ticket_payment_recorded" | "roles_changed" | "content_saved" | "content_deleted" | "media_uploaded" | "export_members" | "export_payments" | "export_invoices" | "export_audit";
+  | "invoice_voided" | "payment_recorded" | "ticket_payment_recorded" | "roles_changed" | "content_saved" | "content_deleted" | "media_uploaded" | "donation_started" | "donation_paid" | "donation_recorded" | "donation_cancelled" | "export_donations" | "export_members" | "export_payments" | "export_invoices" | "export_audit";
 
 /** Plain-language names for audit actions, shared by every screen that lists them. */
 export const ACTION_LABEL: Record<AuditAction, string> = {
@@ -16,6 +16,7 @@ export const ACTION_LABEL: Record<AuditAction, string> = {
   email_verified: "Verified email", email_verification_sent: "Asked for a new verification link", profile_updated: "Updated profile", membership_applied: "Applied for membership", payment: "Paid an invoice",
   event_booked: "Booked an event", invoice_voided: "Voided an invoice", payment_recorded: "Recorded an offline payment", ticket_payment_recorded: "Recorded a ticket payment",
   roles_changed: "Changed roles", content_saved: "Saved website content", content_deleted: "Deleted website content", media_uploaded: "Uploaded an image",
+  donation_started: "Started a donation", donation_paid: "Donation paid online", donation_recorded: "Recorded a donation payment", donation_cancelled: "Cancelled a donation", export_donations: "Exported donations",
   export_members: "Exported members", export_payments: "Exported payments", export_invoices: "Exported invoices", export_audit: "Exported the audit log",
 };
 
@@ -60,6 +61,12 @@ export function checkLimit(keys: string[]): { blocked: false } | { blocked: true
 }
 export function noteFailure(keys: string[]) { for (const k of keys) store.attempts.set(k, [...recent(k), Date.now()]); }
 export function clearFailures(key: string) { store.attempts.delete(key); }
+/** Counts a request against `key`; true once more than `max` came in the last 15 minutes (public forms and APIs). */
+export function overLimit(key: string, max: number) {
+  const list = [...recent(key), Date.now()];
+  store.attempts.set(key, list);
+  return list.length > max;
+}
 
 export function sessionVersion(userId: string) { return store.versions.get(userId) ?? 0; }
 export function bumpSessionVersion(userId: string) { store.versions.set(userId, sessionVersion(userId) + 1); scheduleSave(); }

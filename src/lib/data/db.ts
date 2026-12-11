@@ -18,10 +18,10 @@ export type Invoice = {
   issuedOn: string; due: string; paidOn?: string; channel?: Channel; voidReason?: string; kind: "membership" | "renewal";
 };
 
-export type Channel = "Airtel Money" | "TNM Mpamba" | "Card" | "Cash" | "Bank";
+export type Channel = "Airtel Money" | "TNM Mpamba" | "Card" | "Online" | "Cash" | "Bank";
 export type PaymentStatus = "successful" | "pending" | "failed" | "refunded" | "needs_review";
 export type Payment = {
-  ref: string; userId: string | null; payer: string; source: string; sourceKind: "membership" | "event" | "other";
+  ref: string; userId: string | null; payer: string; source: string; sourceKind: "membership" | "event" | "donation" | "other";
   eventId?: string; invoice?: string; amount: number; fee: number; channel: Channel; status: PaymentStatus; at: string; note?: string;
 };
 
@@ -30,7 +30,16 @@ export type Booking = { id: string; eventId: string; userId: string; status: Boo
 
 export type Application = { id: string; userId: string; year: string; appliedOn: string; status: "invoice_issued" | "active" | "cancelled"; invoice: string; reason?: string };
 
-type Db = { users: UserRecord[]; invoices: Invoice[]; payments: Payment[]; events: EventRecord[]; bookings: Booking[]; applications: Application[]; seq: { invoice: number; ticket: number; member: number; pay: number } };
+/** A donation from anyone, signed in or not. `ref` is also the payment provider's tx_ref. */
+export type DonorType = "student" | "non_student";
+export type DonationStatus = "pending" | "paid" | "failed" | "cancelled";
+export type Donation = {
+  ref: string; name: string; phone: string; donorType: DonorType; occupation?: string; amount: number; currency: "MWK";
+  status: DonationStatus; provider: "paychangu" | "manual"; createdAt: string; paidAt?: string; channel?: Channel;
+  providerRef?: string; checkoutUrl?: string; paymentRef?: string; note?: string;
+};
+
+type Db = { users: UserRecord[]; invoices: Invoice[]; payments: Payment[]; events: EventRecord[]; bookings: Booking[]; applications: Application[]; donations: Donation[]; seq: { invoice: number; ticket: number; member: number; pay: number; donation: number } };
 
 const g = globalThis as unknown as { __cosissDb?: Db };
 
@@ -43,15 +52,17 @@ function load(): Db {
   const saved = loadJson<Saved>("records");
   return {
     users: saved?.users ?? [], invoices: saved?.invoices ?? [], payments: saved?.payments ?? [], events: [],
-    bookings: saved?.bookings ?? [], applications: saved?.applications ?? [],
-    seq: { invoice: 0, ticket: 1, member: 0, pay: 0, ...saved?.seq },
+    bookings: saved?.bookings ?? [], applications: saved?.applications ?? [], donations: saved?.donations ?? [],
+    seq: { invoice: 0, ticket: 1, member: 0, pay: 0, donation: 0, ...saved?.seq },
   };
 }
 
 export const db: Db = (g.__cosissDb ??= load());
 // Events live in the content store, so the admin console, the portal and the public site all read the same list.
 Object.defineProperty(db, "events", { get: () => content().events, configurable: true, enumerable: false });
-registerSaver("records", () => ({ users: db.users, invoices: db.invoices, payments: db.payments, bookings: db.bookings, applications: db.applications, seq: db.seq } satisfies Saved));
+db.donations ??= []; // records saved before donations existed
+db.seq.donation ??= 0;
+registerSaver("records", () => ({ users: db.users, invoices: db.invoices, payments: db.payments, bookings: db.bookings, applications: db.applications, donations: db.donations, seq: db.seq } satisfies Saved));
 /** Call after changing records outside the write functions below. */
 export const saveRecords = scheduleSave;
 

@@ -70,7 +70,7 @@ export function financeSummary(period: Period) {
     pending: list.filter((p) => p.status === "pending"),
     failed: list.filter((p) => p.status === "failed"),
     review: list.filter((p) => p.status === "needs_review"),
-    bySource: countSum(ok, (p) => (p.sourceKind === "membership" ? "Membership fees" : p.sourceKind === "event" ? p.source : "Sponsorships and other income")),
+    bySource: countSum(ok, (p) => (p.sourceKind === "membership" ? "Membership fees" : p.sourceKind === "event" ? p.source : p.sourceKind === "donation" ? "Donations" : "Sponsorships and other income")),
     byChannel: countSum(ok, (p) => p.channel),
     outstandingTotal: outstanding.reduce((s, i) => s + i.amount, 0),
     outstandingCount: outstanding.length,

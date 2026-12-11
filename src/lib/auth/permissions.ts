@@ -6,7 +6,7 @@ export type RoleId = (typeof ROLES)[number];
 
 export const PERMISSIONS = [
   "admin.access", "members.view", "members.export", "audit.view", "finance.view",
-  "events.manage", "content.edit", "analytics.view", "settings.manage", "users.manage",
+  "events.manage", "content.edit", "analytics.view", "settings.manage", "users.manage", "invoices.void", "payments.record",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -16,9 +16,9 @@ export const ROLE_LABEL: Record<RoleId, string> = {
 
 export const ROLE_PERMISSIONS: Record<RoleId, readonly Permission[]> = {
   super_admin: PERMISSIONS, // always has every permission (ACL-05)
-  admin: ["admin.access", "members.view", "members.export", "audit.view", "events.manage", "content.edit", "analytics.view", "settings.manage", "users.manage"],
+  admin: ["admin.access", "members.view", "members.export", "audit.view", "events.manage", "content.edit", "analytics.view", "settings.manage", "users.manage", "invoices.void"],
   executive: ["admin.access", "content.edit", "events.manage", "analytics.view"],
-  treasurer: ["admin.access", "finance.view", "members.view", "analytics.view"],
+  treasurer: ["admin.access", "finance.view", "members.view", "analytics.view", "invoices.void", "payments.record"],
   member: [],
   registered: [],
 };

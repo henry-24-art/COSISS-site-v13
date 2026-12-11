@@ -94,6 +94,12 @@ export default function CreditsPage() {
         ))}
       </ul>
 
+      <p className="mt-10 text-sm text-muted-foreground">
+        Heading animations (Cursor Scramble and Telegram) are adapted from{" "}
+        <a href="https://github.com/codrops/TextCharacterAnimations" className="font-medium text-primary underline underline-offset-4">Text Character Animations</a>{" "}
+        by Codrops, MIT licence, animated with <a href="https://gsap.com" className="font-medium text-primary underline underline-offset-4">GSAP</a>.
+      </p>
+
       <div className="mt-10">
         <Link href="/home" className="font-medium text-primary underline underline-offset-4 hover:text-foreground">
           Back to COSISS homepage

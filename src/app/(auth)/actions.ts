@@ -2,7 +2,8 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { signInSchema, normaliseIdentifier } from "../../lib/auth/schemas";
+import { signInSchema, signUpSchema, resetSchema, normaliseIdentifier, normaliseRegNo } from "../../lib/auth/schemas";
+import { db, createUser } from "../../lib/demo/db";
 import { banActive, findUser, getCurrentUser, verifyPassword } from "../../lib/auth/dal";
 import { createSession, destroySession } from "../../lib/auth/session";
 import { bumpSessionVersion, checkLimit, clearFailures, describeDevice, noteFailure, record, sessionVersion } from "../../lib/auth/store";
@@ -87,4 +88,54 @@ export async function signOutEverywhere(): Promise<void> {
   }
   await destroySession();
   redirect("/sign-in?signedout=all");
+}
+
+export type SignUpResult =
+  | { status: "ok"; to: string }
+  | { status: "error"; message: string; field?: "regNo" | "username" | "email" | "password" | "name" };
+
+/** AUTH-01/02: create an account with a registration number or a username, then sign straight in.
+ *  The new person lands on their dashboard, which asks them to verify their email and complete their profile (POR-02). */
+export async function signUp(values: unknown): Promise<SignUpResult> {
+  const parsed = signUpSchema.safeParse(values);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const f = issue.path[0];
+    return { status: "error", message: issue.message, field: f === "regNo" || f === "username" || f === "email" || f === "password" || f === "name" ? f : undefined };
+  }
+  const { ip, device } = await requestInfo();
+  const limit = checkLimit([`signup:${ip}`]);
+  if (limit.blocked) return { status: "error", message: `Too many attempts. Please wait ${limit.retryMinutes} minutes and try again.` };
+
+  const v = parsed.data;
+  const regNo = v.hasRegNo === "yes" ? normaliseRegNo(v.regNo ?? "") : undefined;
+  const username = v.hasRegNo === "yes" ? regNo!.toLowerCase().replace(/\//g, ".") : (v.username ?? "").trim().toLowerCase();
+  if (regNo && db.users.some((u) => u.regNo === regNo)) return { status: "error", field: "regNo", message: "This registration number is already registered. Try signing in instead." };
+  if (v.hasRegNo === "no" && db.users.some((u) => u.username.toLowerCase() === username)) return { status: "error", field: "username", message: "This username is taken." };
+  if (db.users.some((u) => u.email.toLowerCase() === v.email)) return { status: "error", field: "email", message: "An account already uses this email. Try signing in, or reset your password." };
+  // AUD-05: banned people can't come back with the same email or registration number.
+  if (db.users.some((u) => u.ban && (u.email.toLowerCase() === v.email || (regNo && u.regNo === regNo)))) {
+    noteFailure([`signup:${ip}`]);
+    return { status: "error", message: "We can't create an account with these details. Contact the society executive." };
+  }
+
+  const user = createUser({ name: v.name, regNo, username, email: v.email, password: v.password });
+  record({ userId: user.id, who: user.name, action: "sign_up", ip, device, detail: regNo ? `Registration number ${regNo}` : `Username ${username}` });
+  await createSession(user.id, sessionVersion(user.id));
+  record({ userId: user.id, who: user.name, action: "sign_in", ip, device });
+  return { status: "ok", to: "/account" };
+}
+
+/** AUTH-06: always the same answer, whether or not the account exists (no account discovery). */
+export async function requestPasswordReset(values: unknown): Promise<{ status: "ok" } | { status: "error"; message: string }> {
+  const parsed = resetSchema.safeParse(values);
+  if (!parsed.success) return { status: "error", message: parsed.error.issues[0].message };
+  const { ip, device } = await requestInfo();
+  const limit = checkLimit([`reset:${ip}`]);
+  if (!limit.blocked) {
+    noteFailure([`reset:${ip}`]); // counts towards the same 5 per 15 minutes
+    const user = findUser(normaliseIdentifier(parsed.data.identifier));
+    record({ userId: user?.id ?? null, who: user?.name ?? parsed.data.identifier, action: "password_reset_requested", ip, device, detail: user ? "Email sent (demo: nothing is sent)" : "No such account" });
+  }
+  return { status: "ok" };
 }

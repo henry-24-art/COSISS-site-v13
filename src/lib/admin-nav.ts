@@ -1,24 +1,32 @@
-import { BarChart3, CalendarDays, FileText, Gauge, History, Landmark, Settings, Users, type LucideIcon } from "lucide-react";
+import { BarChart3, CalendarDays, ClipboardList, FileText, Gauge, History, Inbox, KeyRound, Landmark, ReceiptText, Settings, Users, type LucideIcon } from "lucide-react";
 import type { Permission } from "./auth/permissions";
 
-/** One config drives the whole admin sidebar (TRD section 8). Items the person can't use are not rendered at all.
- *  `built: false` items show as disabled "Soon" until their screens exist. */
+/** One config drives the whole admin sidebar (TRD section 22.3). Items the person can't use are not rendered at all,
+ *  and empty groups disappear. `built: false` items show as disabled "Soon" until their screens exist. */
 export type NavItem = { href: string; label: string; icon: LucideIcon; permission?: Permission; built: boolean };
 export type NavGroup = { label: string; items: NavItem[] };
 
 export const ADMIN_NAV: NavGroup[] = [
   { label: "Overview", items: [{ href: "/admin", label: "Dashboard", icon: Gauge, built: true }] },
-  { label: "People", items: [
-    { href: "/admin/members", label: "Members", icon: Users, permission: "members.view", built: true },
+  { label: "Members", items: [
+    { href: "/admin/members", label: "Member register", icon: Users, permission: "members.view", built: true },
+    { href: "/admin/applications", label: "Applications", icon: ClipboardList, permission: "members.view", built: true },
+  ] },
+  { label: "Events", items: [{ href: "/admin/events", label: "Events", icon: CalendarDays, permission: "events.manage", built: true }] },
+  { label: "Finance", items: [
+    { href: "/admin/finance", label: "Treasurer dashboard", icon: Landmark, permission: "finance.view", built: true },
+    { href: "/admin/invoices", label: "Invoices", icon: ReceiptText, permission: "finance.view", built: true },
+  ] },
+  { label: "Insights", items: [{ href: "/admin/analytics", label: "Analytics", icon: BarChart3, permission: "analytics.view", built: true }] },
+  { label: "Website", items: [
+    { href: "/admin/website", label: "Pages and theme", icon: FileText, permission: "content.edit", built: false },
+    { href: "/admin/inbox", label: "Inbox", icon: Inbox, permission: "content.edit", built: false },
+  ] },
+  { label: "Settings", items: [
+    { href: "/admin/roles", label: "Roles and permissions", icon: KeyRound, permission: "users.manage", built: true },
     { href: "/admin/audit", label: "Audit log", icon: History, permission: "audit.view", built: true },
+    { href: "/admin/settings", label: "Site, email, payments", icon: Settings, permission: "settings.manage", built: false },
   ] },
-  { label: "Money", items: [{ href: "/admin/finance", label: "Finance", icon: Landmark, permission: "finance.view", built: false }] },
-  { label: "Society", items: [
-    { href: "/admin/events", label: "Events", icon: CalendarDays, permission: "events.manage", built: false },
-    { href: "/admin/content", label: "Website content", icon: FileText, permission: "content.edit", built: false },
-    { href: "/admin/analytics", label: "Analytics", icon: BarChart3, permission: "analytics.view", built: false },
-  ] },
-  { label: "System", items: [{ href: "/admin/settings", label: "Settings", icon: Settings, permission: "settings.manage", built: false }] },
 ];
 
 export function navFor(permissions: readonly Permission[]): NavGroup[] {

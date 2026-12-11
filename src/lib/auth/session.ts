@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { io } from "next/cache";
 import { sealData, unsealData } from "iron-session";
 
 /** Encrypted cookie session (iron-session, as in TRD section 11). The cookie only holds who you are and a version number;
@@ -27,6 +28,7 @@ export async function createSession(userId: string, version: number) {
 export async function readSession(): Promise<SessionData | null> {
   const value = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!value) return null;
+  await io(); // unsealing checks the clock: tell Cache Components this is request-time work
   try {
     const data = await unsealData<Partial<SessionData>>(value, { password: password(), ttl: TTL_SECONDS });
     return data.userId && typeof data.v === "number" ? { userId: data.userId, v: data.v } : null;

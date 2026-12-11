@@ -1,85 +1,147 @@
-import { CalendarDays, CreditCard, Megaphone, QrCode, Receipt } from "lucide-react";
+import Link from "next/link";
+import { BadgeCheck, CalendarDays, CreditCard, Gift, Lock, Mail, Megaphone, Receipt, Sparkles, Ticket, UserRoundPen } from "lucide-react";
 import { requireUser } from "../../lib/auth/dal";
-import { ANNOUNCEMENTS, EVENTS, INVOICES, TICKETS } from "../../lib/auth/sample-data";
+import { ANNOUNCEMENTS, SPOTLIGHTS } from "../../lib/auth/sample-data";
+import { MEMBERSHIP_FEE, MEMBERSHIP_YEAR, bookingsFor, db, eventById, invoicesFor, isLocked, memberLike, outstandingFor, priceFor, profileGaps, userById } from "../../lib/demo/db";
+import { day, daysUntil, mwk, shortDay } from "../../lib/format";
+import { DateTile, PageHeader, Panel, PanelLink, Pill, StatCard, btn } from "../../components/dash/ui";
+import { MembershipCard } from "../../components/portal/membership-card";
+import { Notice } from "../../components/portal/notice";
 import { StatusBadge } from "../../components/portal/status-badge";
+import { applyMembership, payInvoice, verifyEmail } from "./actions";
 
-const mwk = (n: number) => `MWK ${n.toLocaleString("en-GB")}`;
-const day = (d: string) => new Date(d).toLocaleDateString("en-GB", { dateStyle: "medium" });
+type SP = Promise<{ [k: string]: string | string[] | undefined }>;
 
-export default async function AccountPage() {
-  const user = await requireUser("/account");
-  const invoices = INVOICES[user.id] ?? [];
-  const owing = invoices.find((i) => i.status === "outstanding");
-  const tickets = TICKETS[user.id] ?? [];
-  const memberLike = ["active", "renewal_due", "grace"].includes(user.membership.state);
+/** Member dashboard (POR-01, POR-02, REN-03 to REN-05): what state my membership is in, what I need to do, and what's next. */
+export default async function AccountPage({ searchParams }: { searchParams: SP }) {
+  const me = await requireUser("/account");
+  const sp = await searchParams;
+  const u = userById(me.id)!;
+  const state = u.membership.state;
+  const owing = outstandingFor(u.id);
+  const due = owing[0];
+  const gaps = profileGaps(u);
+  const locked = isLocked(state);
+  const myBookings = bookingsFor(u.id).filter((b) => b.status !== "cancelled");
+  const upcomingTickets = myBookings.map((b) => ({ b, e: eventById(b.eventId)! })).filter(({ e }) => e.status === "published").sort((a, z) => a.e.date.localeCompare(z.e.date));
+  const events = db.events.filter((e) => e.status === "published").sort((a, z) => a.date.localeCompare(z.date));
+  const paidInvoices = invoicesFor(u.id).filter((i) => i.status === "paid");
+  const first = u.name.split(" ")[0];
+
+  const intro: Record<typeof state, string> = {
+    active: "Your membership is active. Here is what's coming up.",
+    renewal_due: "Your renewal invoice is ready. Nothing is locked while you pay it.",
+    grace: "Your membership has ended and you are in the grace period. Pay to keep your member benefits.",
+    lapsed: "Your membership has lapsed. Renew to come back with the same member number.",
+    pending: "One step left: pay your membership invoice to become a member.",
+    alumni: "Thanks for staying in touch as an alumnus.",
+    none: "You have an account. Become a member to unlock everything COSISS offers.",
+  };
 
   return (
-    <div className="space-y-8">
-      <div>
-        <p className="label text-primary">Dashboard</p>
-        <h1 className="display mt-2 text-4xl sm:text-5xl">Welcome, {user.name.split(" ")[0]}</h1>
-      </div>
-
-      {owing && (
-        <section aria-labelledby="pay" className="rounded-2xl border-2 border-[#d4a62a] bg-[#fff8e1] p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
-          <div>
-            <h2 id="pay" className="flex items-center gap-2 text-lg font-bold"><CreditCard className="size-5" aria-hidden="true" /> Pay your membership invoice to unlock</h2>
-            <p className="mt-1 text-sm text-foreground/80">{owing.description} · {mwk(owing.amount)} · due {day(owing.due)}. Members get discounted tickets and members-only events.</p>
-          </div>
-          <button type="button" disabled className="mt-4 inline-flex h-11 shrink-0 items-center rounded-md bg-foreground px-5 text-sm font-bold text-background opacity-60 sm:mt-0" title="Payments connect when the API is ready">Pay with mobile money (soon)</button>
-        </section>
+    <div className="space-y-6">
+      {/* POR-02: unfinished profile or email comes first */}
+      {!u.emailVerified && (
+        <Notice tone="warning" title="Verify your email address" action={<form action={verifyEmail}><button className={btn.dark}><Mail className="size-4" aria-hidden="true" /> I opened the link (demo)</button></form>}>
+          We sent a link to <strong>{u.email}</strong>. You need a verified email before you can pay or book events.
+        </Notice>
       )}
+      {gaps.length > 0 && (
+        <Notice tone="warning" title="Finish your profile" action={<Link href="/account/profile" className={btn.dark}><UserRoundPen className="size-4" aria-hidden="true" /> Finish profile</Link>}>
+          Still missing: {gaps.join(", ")}. You can apply for membership once it is complete.
+        </Notice>
+      )}
+      {sp.done === "verified" && <Notice tone="success" title="Email verified. Thank you." />}
+      {sp.error === "verify-email" && <Notice tone="warning" title="Verify your email first" />}
 
-      <section aria-labelledby="mem" className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border bg-background p-5 sm:col-span-2">
-          <h2 id="mem" className="label text-muted-foreground">Membership</h2>
-          <div className="mt-3 flex flex-wrap items-center gap-3"><StatusBadge state={user.membership.state} />{user.membership.number && <span className="font-mono text-sm">{user.membership.number}</span>}</div>
-          <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-            <div><dt className="text-muted-foreground">Programme</dt><dd className="font-semibold">{user.programme}</dd></div>
-            <div><dt className="text-muted-foreground">Registration number</dt><dd className="font-semibold">{user.regNo ?? "Not added"}</dd></div>
-            <div><dt className="text-muted-foreground">Valid until</dt><dd className="font-semibold">{user.membership.validUntil ? day(user.membership.validUntil) : "Not yet active"}</dd></div>
-            <div><dt className="text-muted-foreground">Email</dt><dd className="font-semibold">{user.email}</dd></div>
-          </dl>
-        </div>
-        <div className="rounded-2xl border bg-background p-5">
-          <h2 className="label text-muted-foreground">Member card</h2>
-          <div className="mt-3 grid aspect-square place-items-center rounded-xl border-2 border-dashed text-center text-sm text-muted-foreground">
-            <div><QrCode className="mx-auto size-10" aria-hidden="true" /><p className="mt-2">{memberLike ? "QR card (sample)" : "Unlocks once your membership is active"}</p></div>
+      <PageHeader eyebrow="Dashboard" title={`Welcome, ${first}`} description={intro[state]} />
+
+      {/* Membership state + card */}
+      <section aria-labelledby="mem" className="grid gap-5 rounded-3xl border bg-card p-5 sm:p-7 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+        <div>
+          <h2 id="mem" className="text-sm font-semibold text-muted-foreground">Membership {MEMBERSHIP_YEAR.label}</h2>
+          <div className="mt-2 flex flex-wrap items-center gap-3"><StatusBadge state={state} />{u.membership.number && <span className="font-mono text-sm">{u.membership.number}</span>}</div>
+          <MembershipLine state={state} validUntil={u.membership.validUntil} due={due?.due} />
+          <div className="mt-5 flex flex-wrap gap-2">
+            {due && (
+              <form action={payInvoice.bind(null, due.number)}>
+                <input type="hidden" name="channel" value="Airtel Money" />
+                <button className={btn.gold}><CreditCard className="size-4" aria-hidden="true" /> {state === "renewal_due" ? "Pay renewal" : state === "lapsed" ? "Renew now" : "Pay invoice"} {mwk(due.amount)}</button>
+              </form>
+            )}
+            {state === "none" && (
+              <form action={applyMembership}><button className={btn.gold}><BadgeCheck className="size-4" aria-hidden="true" /> Apply for membership ({mwk(MEMBERSHIP_FEE)})</button></form>
+            )}
+            <Link href="/account/invoices" className={btn.outline}><Receipt className="size-4" aria-hidden="true" /> Invoices and receipts</Link>
           </div>
+          {due && <p className="mt-3 text-xs text-muted-foreground">Prototype: the pay button records a demo Airtel Money payment. Real payments go through PayChangu.</p>}
         </div>
+        <MembershipCard name={u.name} regNo={u.regNo} number={u.membership.number} programme={u.programme} validUntil={memberLike(state) ? u.membership.validUntil : undefined} active={memberLike(state)} />
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section aria-labelledby="inv" className="rounded-2xl border bg-background p-5">
-          <h2 id="inv" className="flex items-center gap-2 font-bold"><Receipt className="size-5 text-primary" aria-hidden="true" /> Invoices</h2>
-          {invoices.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">No invoices yet.</p> : (
-            <ul className="mt-3 divide-y">{invoices.map((i) => (
-              <li key={i.number} className="flex items-center justify-between gap-3 py-3 text-sm">
-                <div><p className="font-semibold">{i.description}</p><p className="font-mono text-xs text-muted-foreground">{i.number}</p></div>
-                <div className="text-right"><p className="font-semibold">{mwk(i.amount)}</p><p className={i.status === "paid" ? "text-emerald-700" : "text-amber-800"}>{i.status === "paid" ? `Paid ${day(i.paidOn!)}` : `Due ${day(i.due)}`}</p></div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="You owe" value={mwk(owing.reduce((s, i) => s + i.amount, 0))} hint={due ? `Due ${day(due.due)}` : "Nothing outstanding"} icon={<Receipt className="size-4" aria-hidden="true" />} tone={due ? "gold" : "default"} href="/account/invoices" />
+        <StatCard label="Upcoming tickets" value={upcomingTickets.filter(({ b }) => b.status === "confirmed").length} hint={upcomingTickets[0] ? `Next: ${shortDay(upcomingTickets[0].e.date)}` : "None booked yet"} icon={<Ticket className="size-4" aria-hidden="true" />} href="/account/tickets" />
+        <StatCard label="Member since" value={u.membership.since ?? "Not yet"} hint={`${paidInvoices.length} paid ${paidInvoices.length === 1 ? "year" : "years"}`} icon={<Sparkles className="size-4" aria-hidden="true" />} />
+        <StatCard label="Member benefits" value={locked ? "Locked" : "Open"} hint={locked ? "Pay your invoice to unlock" : "Member prices and events"} icon={locked ? <Lock className="size-4" aria-hidden="true" /> : <Gift className="size-4" aria-hidden="true" />} tone={locked ? "gold" : "green"} href="/account/benefits" />
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Panel title="Upcoming events" icon={<CalendarDays className="size-5 text-primary" aria-hidden="true" />} action={<PanelLink href="/account/events">All events</PanelLink>}>
+          <ul className="divide-y">
+            {events.slice(0, 4).map((e) => {
+              const booked = myBookings.some((b) => b.eventId === e.id);
+              const price = priceFor(e, state);
+              return (
+                <li key={e.id} className="flex items-center justify-between gap-3 py-3 text-sm">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <DateTile date={e.date} />
+                    <div className="min-w-0"><p className="truncate font-semibold">{e.title}</p><p className="truncate text-muted-foreground">{e.venue}</p></div>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    {booked ? <Pill tone="green">Booked</Pill> : e.membersOnly && locked ? <Pill tone="gold"><Lock className="size-3" aria-hidden="true" /> Members</Pill> : <span className="font-semibold">{price ? mwk(price) : "Free"}</span>}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+
+        <Panel title="My tickets" icon={<Ticket className="size-5 text-primary" aria-hidden="true" />} action={<PanelLink href="/account/tickets">Show tickets</PanelLink>}>
+          {upcomingTickets.length === 0 ? <p className="text-sm text-muted-foreground">No tickets yet. Book an event and your ticket appears here.</p> : (
+            <ul className="divide-y">{upcomingTickets.slice(0, 4).map(({ b, e }) => (
+              <li key={b.id} className="flex items-center justify-between gap-3 py-3 text-sm">
+                <div className="min-w-0"><p className="truncate font-semibold">{e.title}</p><p className="text-muted-foreground">{day(e.date)}{b.ticketRef && <> · <span className="font-mono">{b.ticketRef}</span></>}</p></div>
+                {b.status === "confirmed" ? <Pill tone="green">Confirmed</Pill> : b.status === "applied" ? <Pill tone="blue">Applied</Pill> : <Pill tone="amber">Awaiting payment</Pill>}
               </li>))}</ul>
           )}
-        </section>
-        <section aria-labelledby="tix" className="rounded-2xl border bg-background p-5">
-          <h2 id="tix" className="flex items-center gap-2 font-bold"><QrCode className="size-5 text-primary" aria-hidden="true" /> My tickets</h2>
-          {tickets.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">No tickets yet. Pick an event below.</p> : (
-            <ul className="mt-3 divide-y">{tickets.map((t) => (
-              <li key={t.ref} className="py-3 text-sm"><p className="font-semibold">{t.event}</p><p className="text-muted-foreground">{day(t.date)} · {t.type} · <span className="font-mono">{t.ref}</span></p></li>))}</ul>
-          )}
-        </section>
-        <section aria-labelledby="ev" className="rounded-2xl border bg-background p-5">
-          <h2 id="ev" className="flex items-center gap-2 font-bold"><CalendarDays className="size-5 text-primary" aria-hidden="true" /> Upcoming events</h2>
-          <ul className="mt-3 divide-y">{EVENTS.map((e) => (
-            <li key={e.id} className="flex items-center justify-between gap-3 py-3 text-sm">
-              <div><p className="font-semibold">{e.title}</p><p className="text-muted-foreground">{day(e.date)} · {e.venue}</p></div>
-              <span className="shrink-0 font-semibold">{e.price === null ? "Free" : mwk(e.price)}</span>
+        </Panel>
+
+        <Panel title="Announcements" icon={<Megaphone className="size-5 text-primary" aria-hidden="true" />}>
+          <ul className="divide-y">{ANNOUNCEMENTS.map((a) => (
+            <li key={a.id} className="py-3 text-sm"><p className="font-semibold">{a.title}</p><p className="text-muted-foreground">{a.body}</p><p className="mt-1 text-xs text-muted-foreground">{day(a.date)}</p></li>))}</ul>
+        </Panel>
+
+        <Panel title="Spotlight" icon={<Sparkles className="size-5 text-accent" aria-hidden="true" />}>
+          <ul className="grid gap-3 sm:grid-cols-2">{SPOTLIGHTS.map((s) => (
+            <li key={s.id} className="rounded-xl border bg-[#fffaf0] p-4 text-sm">
+              <div className="grid size-10 place-items-center rounded-full bg-primary font-bold text-primary-foreground" aria-hidden="true">{s.name.split(" ").map((p) => p[0]).join("")}</div>
+              <p className="mt-3 font-semibold">{s.name}</p><p className="text-xs font-semibold text-primary">{s.title}</p><p className="mt-1 text-muted-foreground">{s.note}</p>
             </li>))}</ul>
-        </section>
-        <section aria-labelledby="ann" className="rounded-2xl border bg-background p-5">
-          <h2 id="ann" className="flex items-center gap-2 font-bold"><Megaphone className="size-5 text-primary" aria-hidden="true" /> Announcements</h2>
-          <ul className="mt-3 divide-y">{ANNOUNCEMENTS.map((a) => (<li key={a.id} className="py-3 text-sm"><p className="font-semibold">{a.title}</p><p className="text-muted-foreground">{a.body}</p></li>))}</ul>
-        </section>
+        </Panel>
       </div>
     </div>
   );
+}
+
+function MembershipLine({ state, validUntil, due }: { state: string; validUntil?: string; due?: string }) {
+  const text =
+    state === "active" && validUntil ? `Valid until ${day(validUntil)} (${daysUntil(validUntil)} days left). Member prices and members-only events are open to you.`
+    : state === "renewal_due" && validUntil ? `Your membership ends on ${day(validUntil)}. Pay the renewal to carry on without a break.`
+    : state === "grace" && validUntil ? `Ended ${day(validUntil)}. Grace period: ${Math.max(0, daysUntil(new Date(new Date(validUntil).getTime() + 30 * 86_400_000).toISOString().slice(0, 10)))} days left before it lapses. Member-only features are locked.`
+    : state === "lapsed" ? "Paying your renewal invoice brings your membership back with the same member number."
+    : state === "pending" && due ? `Your first invoice is due ${day(due)}. Your membership starts the moment it is paid.`
+    : state === "alumni" ? "Alumni keep their history and can come to alumni events."
+    : `Membership costs ${mwk(MEMBERSHIP_FEE)} for the ${MEMBERSHIP_YEAR.label} academic year and runs until ${day(MEMBERSHIP_YEAR.end)}.`;
+  return <p className="mt-3 max-w-prose text-sm text-foreground/80">{text}</p>;
 }

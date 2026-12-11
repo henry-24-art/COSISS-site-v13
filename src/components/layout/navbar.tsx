@@ -46,7 +46,7 @@ export function Navbar({ desktopAuth, mobileAuth }: { desktopAuth: React.ReactNo
             asChild
             variant="gold" className="cosiss-join-btn cosiss-btn-motion h-11 rounded-full px-6 font-sans text-sm font-bold"
           >
-            <Link href="/home#connect">Join COSISS</Link>
+            <Link href="/sign-up">Join COSISS</Link>
           </Button>
           <Sheet>
             <SheetTrigger asChild>
@@ -79,7 +79,7 @@ export function Navbar({ desktopAuth, mobileAuth }: { desktopAuth: React.ReactNo
                       asChild
                       variant="gold" className="w-full rounded-none"
                     >
-                      <Link href="/home#connect">Join COSISS</Link>
+                      <Link href="/sign-up">Join COSISS</Link>
                     </Button>
                   </SheetClose>
                 </li>

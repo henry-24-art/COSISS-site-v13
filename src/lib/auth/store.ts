@@ -4,7 +4,19 @@ import "server-only";
  *  per-user session versions ("sign out of all devices"). It lives on globalThis so it survives hot reloads,
  *  but it resets when the server restarts. The Go API replaces all of it (audit_logs, rate limiter, sessions). */
 
-export type AuditAction = "sign_in" | "sign_in_failed" | "sign_in_blocked" | "sign_in_banned" | "sign_out" | "sign_out_all" | "export_members";
+export type AuditAction =
+  | "sign_in" | "sign_in_failed" | "sign_in_blocked" | "sign_in_banned" | "sign_out" | "sign_out_all" | "sign_up"
+  | "password_reset_requested" | "email_verified" | "profile_updated" | "membership_applied" | "payment" | "event_booked"
+  | "invoice_voided" | "payment_recorded" | "export_members" | "export_payments" | "export_invoices" | "export_audit";
+
+/** Plain-language names for audit actions, shared by every screen that lists them. */
+export const ACTION_LABEL: Record<AuditAction, string> = {
+  sign_in: "Signed in", sign_in_failed: "Failed sign-in", sign_in_blocked: "Blocked (too many attempts)", sign_in_banned: "Refused (suspended)",
+  sign_out: "Signed out", sign_out_all: "Signed out of all devices", sign_up: "Created an account", password_reset_requested: "Asked for a password reset",
+  email_verified: "Verified email", profile_updated: "Updated profile", membership_applied: "Applied for membership", payment: "Paid an invoice",
+  event_booked: "Booked an event", invoice_voided: "Voided an invoice", payment_recorded: "Recorded an offline payment",
+  export_members: "Exported members", export_payments: "Exported payments", export_invoices: "Exported invoices", export_audit: "Exported the audit log",
+};
 
 export type AuditEntry = {
   id: string; at: number; userId: string | null; who: string; action: AuditAction;
@@ -66,4 +78,10 @@ export function describeDevice(ua: string): string {
   const browser = /Edg\//.test(ua) ? "Edge" : /OPR\//.test(ua) ? "Opera" : /Firefox\//.test(ua) ? "Firefox" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "Browser";
   const os = /Android/.test(ua) ? "Android" : /iPhone|iPad/.test(ua) ? "iOS" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "unknown device";
   return `${browser} on ${os}`;
+}
+
+/** AUD-04: failed sign-ins in the last 24 hours (the admin dashboard flags them). */
+export function recentFailures(hours = 24) {
+  const since = Date.now() - hours * 3_600_000;
+  return store.audit.filter((a) => a.action === "sign_in_failed" && a.at > since);
 }

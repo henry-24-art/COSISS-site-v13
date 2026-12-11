@@ -28,7 +28,7 @@ export function HeroSection() {
             </p>
             <div className="anim-rise flex flex-wrap gap-3" style={line(6)}>
               <Button asChild size="lg" variant="gold" className="cosiss-btn-motion h-14 rounded-none px-7 text-sm font-bold uppercase tracking-[.1em]">
-                <Link href="/home#connect">Join the society <ArrowUpRight className="ml-2 size-4" /></Link>
+                <Link href="/sign-up">Join the society <ArrowUpRight className="ml-2 size-4" /></Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="cosiss-btn-motion h-14 rounded-none border-foreground/25 bg-transparent px-7 text-sm font-bold uppercase tracking-[.1em] hover:border-primary hover:bg-primary hover:text-white">
                 <Link href="/home#events">See this semester</Link>

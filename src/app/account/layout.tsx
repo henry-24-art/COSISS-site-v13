@@ -3,6 +3,10 @@ import { Suspense } from "react";
 import { AccountFrame } from "../../components/portal/account-frame";
 import { PageSkeleton } from "../../components/portal/skeleton";
 
+/** Every screen here depends on who is signed in, so navigations wait for the server (see the Next.js guide
+ *  "Authentication with Cache Components"). Skeletons in loading.tsx show meanwhile. */
+export const instant = false;
+
 export const metadata: Metadata = { title: "My account | COSISS", robots: { index: false } };
 
 export default function AccountLayout({ children }: { children: React.ReactNode }) {

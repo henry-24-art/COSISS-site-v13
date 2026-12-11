@@ -178,7 +178,7 @@ export function WaveTransition() {
     const sceneFor = (url: URL, forced?: SceneKey): SceneKey => {
       if (forced) return forced;
       if (url.pathname.startsWith("/credits")) return "credits";
-      if (url.pathname.startsWith("/sign-in")) return "auth";
+      if (/^\/(sign-in|sign-up|forgot-password)/.test(url.pathname)) return "auth";
       if (url.pathname.startsWith("/account")) return "account";
       if (url.pathname.startsWith("/admin")) return "admin";
       if (url.pathname === window.location.pathname) return pageFromHash(url.hash) as SceneKey;
@@ -234,7 +234,7 @@ export function WaveTransition() {
       }
       if (samePath && url.hash === window.location.hash) return;
       // moving around inside the account area or the admin console is ordinary navigation, no big wave
-      const area = (p: string) => (p.startsWith("/account") ? "a" : p.startsWith("/admin") ? "b" : "");
+      const area = (p: string) => (p.startsWith("/account") ? "a" : p.startsWith("/admin") ? "b" : /^\/(sign-in|sign-up|forgot-password)/.test(p) ? "c" : "");
       if (area(url.pathname) && area(url.pathname) === area(window.location.pathname)) return;
       if (reduced()) return;
       e.preventDefault();

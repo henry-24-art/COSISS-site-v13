@@ -22,7 +22,7 @@ export function JoinSection() {
           </p>
         </Reveal>
         <Button asChild size="lg" variant="gold" className="cosiss-btn-motion w-fit">
-          <Link href="/home#connect">Join COSISS</Link>
+          <Link href="/sign-up">Join COSISS</Link>
         </Button>
       </div>
 

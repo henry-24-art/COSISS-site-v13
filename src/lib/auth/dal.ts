@@ -3,7 +3,8 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { timingSafeEqual, scryptSync } from "node:crypto";
 import { permissionsFor, type Permission } from "./permissions";
-import { USERS, type SampleUser } from "./sample-data";
+import type { SampleUser } from "./sample-data";
+import { db } from "../demo/db";
 import { readSession } from "./session";
 import { sessionVersion } from "./store";
 import type { Identifier } from "./schemas";
@@ -24,7 +25,8 @@ function toCurrent(u: SampleUser): CurrentUser {
 }
 
 export function findUser(id: Identifier): SampleUser | undefined {
-  return USERS.find((u) =>
+  // Only accounts with a password can sign in (the generated register rows have none).
+  return db.users.filter((u) => u.passwordHash).find((u) =>
     id.kind === "email" ? u.email.toLowerCase() === id.value
     : id.kind === "registration" ? u.regNo === id.value
     : u.username.toLowerCase() === id.value,
@@ -35,16 +37,16 @@ const DUMMY = { salt: "0".repeat(32), passwordHash: scryptSync("unused", "0".rep
 
 /** Always does one hash, even for unknown accounts, so response time doesn't reveal which accounts exist. */
 export function verifyPassword(user: SampleUser | undefined, password: string): boolean {
-  const target = user ?? DUMMY;
+  const target = user?.passwordHash ? user : DUMMY;
   const given = scryptSync(password, target.salt, 32);
   const ok = timingSafeEqual(given, Buffer.from(target.passwordHash, "hex"));
-  return !!user && ok;
+  return !!user?.passwordHash && ok;
 }
 
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const session = await readSession();
   if (!session) return null;
-  const user = USERS.find((u) => u.id === session.userId);
+  const user = db.users.find((u) => u.id === session.userId);
   if (!user || banActive(user) || sessionVersion(user.id) !== session.v) return null;
   return toCurrent(user);
 });

@@ -110,6 +110,21 @@ Next, give people their roles: see [roles-and-portals.md](roles-and-portals.md).
   link from their dashboard.
 - **Logs:** **Logs** in the Vercel project shows what the site printed, including `[data]` messages about saving.
 
+## If the admin forgets their password
+
+Email isn't connected yet, so "Forgot password" can't send a link. A super admin can reset their own password with a
+recovery code instead:
+
+1. In Vercel, **Settings** > **Environment Variables**, add `ADMIN_RECOVERY_CODE` (type Secret, Production) with a
+   long random value, at least 12 characters.
+2. Redeploy, and wait for **Ready**.
+3. Open `https://<your-site>/recover`, enter the code, leave the username empty (or type it, if there's more than one
+   super admin), and choose a new password. The page shows the username and signs you in. Every other session of
+   that account is signed out.
+4. Remove `ADMIN_RECOVERY_CODE` from Vercel and redeploy, so the page is switched off again.
+
+You can always sign in with your email instead of your username.
+
 ## Optional: your own domain
 
 **Settings** > **Domains** > **Add**, type the domain (for example `cosiss.mubas.ac.mw`), and add the DNS record Vercel
@@ -142,6 +157,7 @@ Details: [payments-api.md](payments-api.md).
 | --- | --- | --- | --- |
 | `SESSION_PASSWORD` | Yes | you | Protects sign-in cookies. 32+ random characters. Changing it signs everyone out. |
 | `SETUP_CODE` | Recommended | you | The code `/setup` asks for. Can be removed once the first admin exists. |
+| `ADMIN_RECOVERY_CODE` | Only when needed | you | Switches on `/recover` to reset a super admin's password. Remove it afterwards. |
 | `SITE_URL` | Yes | you | The site's public address, with `https://`. |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Yes | Vercel, when Upstash is connected | The database. (`UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` work too.) |
 | `BLOB_STORE_ID` or `BLOB_READ_WRITE_TOKEN` | Yes, for pictures | Vercel, when Blob is connected | Picture storage. |

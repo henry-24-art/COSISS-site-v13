@@ -88,3 +88,14 @@ export const setupSchema = z
   })
   .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "The two passwords don't match." });
 export type SetupValues = z.infer<typeof setupSchema>;
+
+/** Admin account recovery (/recover), for when the only super admin forgot their password and email isn't connected. */
+export const recoverSchema = z
+  .object({
+    code: z.string().trim().min(4, "Enter the recovery code."),
+    identifier: z.string().trim(),
+    password: z.string().min(12, "Use at least 12 characters for the admin account.").regex(/[A-Za-z]/, "Include at least one letter.").regex(/[0-9]/, "Include at least one number."),
+    confirm: z.string().min(1, "Type your password again."),
+  })
+  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "The two passwords don't match." });
+export type RecoverValues = z.infer<typeof recoverSchema>;

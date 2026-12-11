@@ -7,13 +7,13 @@ import { loadJson, registerSaver, scheduleSave } from "../data/persist";
 
 export type AuditAction =
   | "sign_in" | "sign_in_failed" | "sign_in_blocked" | "sign_in_banned" | "sign_out" | "sign_out_all" | "sign_up"
-  | "password_reset_requested" | "email_verified" | "email_verification_sent" | "profile_updated" | "membership_applied" | "payment" | "event_booked"
+  | "password_reset_requested" | "password_recovered" | "email_verified" | "email_verification_sent" | "profile_updated" | "membership_applied" | "payment" | "event_booked"
   | "invoice_voided" | "payment_recorded" | "ticket_payment_recorded" | "roles_changed" | "content_saved" | "content_deleted" | "media_uploaded" | "donation_started" | "donation_paid" | "donation_recorded" | "donation_cancelled" | "export_donations" | "export_members" | "export_payments" | "export_invoices" | "export_audit";
 
 /** Plain-language names for audit actions, shared by every screen that lists them. */
 export const ACTION_LABEL: Record<AuditAction, string> = {
   sign_in: "Signed in", sign_in_failed: "Failed sign-in", sign_in_blocked: "Blocked (too many attempts)", sign_in_banned: "Refused (suspended)",
-  sign_out: "Signed out", sign_out_all: "Signed out of all devices", sign_up: "Created an account", password_reset_requested: "Asked for a password reset",
+  sign_out: "Signed out", sign_out_all: "Signed out of all devices", sign_up: "Created an account", password_reset_requested: "Asked for a password reset", password_recovered: "Reset an admin password with the recovery code",
   email_verified: "Verified email", email_verification_sent: "Asked for a new verification link", profile_updated: "Updated profile", membership_applied: "Applied for membership", payment: "Paid an invoice",
   event_booked: "Booked an event", invoice_voided: "Voided an invoice", payment_recorded: "Recorded an offline payment", ticket_payment_recorded: "Recorded a ticket payment",
   roles_changed: "Changed roles", content_saved: "Saved website content", content_deleted: "Deleted website content", media_uploaded: "Uploaded an image",

@@ -2,12 +2,14 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { signInSchema, signUpSchema, resetSchema, setupSchema, normaliseIdentifier, normaliseRegNo, type SetupValues } from "../../lib/auth/schemas";
+import { signInSchema, signUpSchema, resetSchema, setupSchema, recoverSchema, normaliseIdentifier, normaliseRegNo, type RecoverValues, type SetupValues } from "../../lib/auth/schemas";
 import { db, createUser } from "../../lib/data/db";
 import { banActive, findUser, getCurrentUser, verifyPassword } from "../../lib/auth/dal";
 import { createSession, destroySession } from "../../lib/auth/session";
 import { issueVerification } from "../../lib/auth/verify";
-import { codeMatches, needsSetup } from "../../lib/auth/setup";
+import { codeMatches, needsSetup, recoveryCodeMatches, recoveryOn } from "../../lib/auth/setup";
+import { hashPassword } from "../../lib/auth/user";
+import { saveRecords } from "../../lib/data/db";
 import { syncFromRemote } from "../../lib/data/persist";
 import { siteOrigin } from "../../lib/site-origin";
 import { bumpSessionVersion, checkLimit, clearFailures, describeDevice, noteFailure, record, sessionVersion } from "../../lib/auth/store";
@@ -163,4 +165,40 @@ export async function createFirstAdmin(values: SetupValues): Promise<SetupResult
   await createSession(user.id, sessionVersion(user.id));
   record({ userId: user.id, who: user.name, action: "sign_in", ip, device });
   return { status: "ok", to: "/admin" };
+}
+
+export type RecoverResult = { status: "ok"; to: string; username: string } | { status: "error"; message: string; field?: keyof RecoverValues };
+
+/** Sets a new password on a super admin account with ADMIN_RECOVERY_CODE (see lib/auth/setup.ts), signs out their
+ *  other sessions and signs them in. With the username left empty it works only when there is one super admin. */
+export async function recoverAdmin(values: RecoverValues): Promise<RecoverResult> {
+  const { ip, device } = await requestInfo();
+  if (!recoveryOn()) return { status: "error", message: "Account recovery is switched off on this site." };
+  const limit = checkLimit([`recover:${ip}`]);
+  if (limit.blocked) return { status: "error", message: `Too many attempts. Please wait ${limit.retryMinutes} minutes and try again.` };
+  const parsed = recoverSchema.safeParse(values);
+  if (!parsed.success) { const i = parsed.error.issues[0]; return { status: "error", message: i.message, field: i.path[0] as keyof RecoverValues }; }
+  const v = parsed.data;
+  if (!recoveryCodeMatches(v.code)) {
+    noteFailure([`recover:${ip}`]);
+    record({ userId: null, who: "Unknown", action: "sign_in_failed", ip, device, detail: "Wrong admin recovery code" });
+    return { status: "error", field: "code", message: "That recovery code doesn't match the ADMIN_RECOVERY_CODE setting." };
+  }
+  const admins = db.users.filter((u) => u.roles.includes("super_admin"));
+  let user = admins[0];
+  if (v.identifier) {
+    const found = findUser(normaliseIdentifier(v.identifier));
+    if (!found || !found.roles.includes("super_admin")) return { status: "error", field: "identifier", message: "No super admin has that username or email. Leave it empty to reset the only super admin." };
+    user = found;
+  } else if (admins.length !== 1) {
+    return { status: "error", field: "identifier", message: admins.length ? "There is more than one super admin. Enter the username or email of the one to reset." : "There's no admin account yet. Use /setup instead." };
+  }
+  Object.assign(user, hashPassword(v.password));
+  saveRecords();
+  bumpSessionVersion(user.id); // signs the account out everywhere else
+  for (const k of [user.username, user.email.toLowerCase()]) if (k) clearFailures(`acct:${k}`);
+  record({ userId: user.id, who: user.name, action: "password_recovered", ip, device, detail: "New password set at /recover" });
+  await createSession(user.id, sessionVersion(user.id));
+  record({ userId: user.id, who: user.name, action: "sign_in", ip, device });
+  return { status: "ok", to: "/admin", username: user.username || user.email };
 }

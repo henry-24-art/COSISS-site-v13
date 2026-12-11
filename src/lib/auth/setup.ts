@@ -29,6 +29,17 @@ export function announceSetupCode() {
   else console.info(`[setup] No admin account yet. Open /setup and enter this code: ${setupCode()}`);
 }
 
+/** Account recovery is off unless ADMIN_RECOVERY_CODE (12+ characters) is set. Set it only while it's needed. */
+const recoveryCode = () => clean(process.env.ADMIN_RECOVERY_CODE ?? "");
+export const recoveryOn = () => recoveryCode().length >= 12;
+
+export function recoveryCodeMatches(given: string) {
+  if (!recoveryOn()) return false;
+  const a = Buffer.from(clean(given));
+  const b = Buffer.from(recoveryCode());
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 export function codeMatches(given: string) {
   const a = Buffer.from(clean(given));
   const b = Buffer.from(clean(setupCode()));

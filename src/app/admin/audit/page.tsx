@@ -22,7 +22,7 @@ async function Audit({ searchParams }: { searchParams: SP }) {
   const field = "h-11 rounded-md border bg-card px-3 text-sm";
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Settings" title="Audit log" description="Who did what, from where. Newest first. Entries can't be edited." />
+      <PageHeader title="Audit log" description="Who did what, from where. Newest first. Entries can't be edited." />
       <form method="get" className="flex flex-wrap gap-3" role="search">
         <label className="min-w-48 flex-1"><span className="sr-only">Person</span><input name="q" defaultValue={one(sp.q)} placeholder="Person" className={`${field} w-full`} /></label>
         <label><span className="sr-only">Action</span><select name="action" defaultValue={action} className={field}><option value="">All actions</option>{(Object.keys(ACTION_LABEL) as AuditAction[]).map((a) => <option key={a} value={a}>{ACTION_LABEL[a]}</option>)}</select></label>
@@ -36,7 +36,7 @@ async function Audit({ searchParams }: { searchParams: SP }) {
           <tr key={a.id}>
             <td className="whitespace-nowrap p-3">{dayTime(a.at)}</td><td className="p-3 font-semibold">{a.who}</td>
             <td className="p-3">{ACTION_LABEL[a.action]} {a.action.includes("failed") || a.action.includes("blocked") || a.action.includes("banned") ? <Pill tone="red">Security</Pill> : null}{a.detail && <span className="block text-xs text-muted-foreground">{a.detail}</span>}</td>
-            <td className="p-3">{a.device}</td><td className="p-3 font-mono text-xs">{a.ip}</td><td className="p-3">{a.location}</td>
+            <td className="p-3">{a.device}</td><td className="p-3 text-xs">{a.ip}</td><td className="p-3">{a.location}</td>
           </tr>))}
       </DataTable>
     </div>

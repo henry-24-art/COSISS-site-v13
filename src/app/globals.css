@@ -681,5 +681,5 @@ main#main > section:first-child { min-height: calc(100svh - 76px); }
 @keyframes dash-drawer { from { transform: translateX(-100%); } to { transform: none; } }
 .dash-drawer { animation: dash-drawer .28s cubic-bezier(.16,1,.3,1) both; }
 @media (prefers-reduced-motion: reduce) { .dash-drawer { animation: none; } }
-.member-card { background: radial-gradient(120% 100% at 10% 0%, #2a5bb8 0%, #11285c 55%, #0b1d45 100%); }
+.member-card { box-shadow: 0 1px 0 rgb(23 25 31 / .04), 0 18px 40px -28px rgb(49 92 170 / .45); }
 .ticket { position: relative; }

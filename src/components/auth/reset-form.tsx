@@ -28,7 +28,7 @@ export function ResetForm() {
       <div role="status" className="asm rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-center" style={asm(0, 30, 0, 0)}>
         <MailCheck className="mx-auto size-8 text-emerald-700" aria-hidden="true" />
         <p className="mt-3 font-semibold">If an account exists, we&apos;ve sent an email.</p>
-        <p className="mt-1 text-sm text-muted-foreground">The link works once and expires after 60 minutes. Check your spam folder too. (Prototype: no email is actually sent.)</p>
+        <p className="mt-1 text-sm text-muted-foreground">The link works once and expires after 60 minutes. Check your spam folder too. </p>
       </div>
     );
   }

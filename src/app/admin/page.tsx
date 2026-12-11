@@ -29,12 +29,12 @@ export default async function AdminHome() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Admin console" title={`Hello, ${user.name.split(" ")[0]}`} description="You only see what your roles allow. Sample data until the API is connected." />
+      <PageHeader title={`Hello, ${user.name.split(" ")[0]}`} description="You only see what your roles allow. Member and finance figures are sample records until the API is connected." />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {can("members.view") && <StatCard label="Active members" value={counts.active + counts.renewal_due} hint={`${counts.grace} in grace · ${counts.lapsed} lapsed`} icon={<UserCheck className="size-4" aria-hidden="true" />} tone="green" href="/admin/members?status=active" />}
+        {can("members.view") && <StatCard label="Active members" value={counts.active + counts.renewal_due} hint={`${counts.grace} in grace, ${counts.lapsed} lapsed`} icon={<UserCheck className="size-4" aria-hidden="true" />} tone="green" href="/admin/members?status=active" />}
         {can("members.view") && <StatCard label="Applications waiting" value={pendingApps} hint="Invoice issued, not yet paid" icon={<ClipboardList className="size-4" aria-hidden="true" />} tone={pendingApps ? "gold" : "default"} href="/admin/applications" />}
-        {can("finance.view") && <StatCard label="Received this month" value={mwk(fin.received)} hint={`${fin.count} payments · fees ${mwk(fin.fees)}`} icon={<Banknote className="size-4" aria-hidden="true" />} tone="blue" href="/admin/finance" />}
+        {can("finance.view") && <StatCard label="Received this month" value={mwk(fin.received)} hint={`${fin.count} payments, fees ${mwk(fin.fees)}`} icon={<Banknote className="size-4" aria-hidden="true" />} tone="blue" href="/admin/finance" />}
         {can("finance.view") && <StatCard label="Outstanding dues" value={mwk(fin.outstandingTotal)} hint={`${fin.outstandingCount} unpaid invoices`} icon={<ReceiptText className="size-4" aria-hidden="true" />} href="/admin/invoices?status=open" />}
         {!can("finance.view") && <StatCard label="Upcoming events" value={upcoming.length} hint={upcoming[0] ? `Next: ${shortDay(upcoming[0].date)}` : "None scheduled"} icon={<CalendarDays className="size-4" aria-hidden="true" />} href={can("events.manage") ? "/admin/events" : undefined} />}
         {!can("members.view") && can("analytics.view") && <StatCard label="Members (all states)" value={Object.values(counts).reduce((a, b) => a + b, 0)} icon={<Users className="size-4" aria-hidden="true" />} href="/admin/analytics" />}
@@ -44,7 +44,7 @@ export default async function AdminHome() {
         <Panel title="Needs your attention" icon={<AlertTriangle className="size-5 text-accent" aria-hidden="true" />}>
           {todo.length === 0 ? <p className="text-sm text-muted-foreground">Nothing waiting. Nice.</p> : (
             <ul className="space-y-2">{todo.map(({ href, text, Icon }) => (
-              <li key={href}><Link href={href} className="flex items-center gap-3 rounded-xl border bg-[#fffaf0] px-4 py-3 text-sm font-semibold hover:border-accent"><Icon className="size-4 shrink-0 text-amber-700" aria-hidden="true" /> {text}</Link></li>))}</ul>
+              <li key={href}><Link href={href} className="flex items-center gap-3 border-l-[3px] border-accent py-2 pl-4 text-sm font-semibold hover:text-primary"><Icon className="size-4 shrink-0 text-amber-700" aria-hidden="true" /> {text}</Link></li>))}</ul>
           )}
         </Panel>
         {(can("members.view") || can("analytics.view")) && (
@@ -78,7 +78,7 @@ export default async function AdminHome() {
           <Panel title="Recent activity" icon={<History className="size-5 text-primary" aria-hidden="true" />} action={<PanelLink href="/admin/audit">Audit log</PanelLink>} className={can("finance.view") ? "xl:col-span-2" : ""}>
             <ul className="divide-y">{store.audit.slice(0, 7).map((a) => (
               <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
-                <div><p className="font-semibold">{a.who} · {ACTION_LABEL[a.action]} {a.action === "sign_in_failed" && <Pill tone="red">Failed</Pill>}</p><p className="text-muted-foreground">{a.device} · {a.ip}{a.detail ? ` · ${a.detail}` : ""}</p></div>
+                <div><p className="font-semibold">{a.who}, {ACTION_LABEL[a.action]} {a.action === "sign_in_failed" && <Pill tone="red">Failed</Pill>}</p><p className="text-muted-foreground">{a.device}, {a.ip}{a.detail ? `, ${a.detail}` : ""}</p></div>
                 <time dateTime={new Date(a.at).toISOString()} className="text-muted-foreground">{dayTime(a.at)}</time>
               </li>))}</ul>
           </Panel>

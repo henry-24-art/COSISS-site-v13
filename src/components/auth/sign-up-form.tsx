@@ -7,23 +7,23 @@ import { AlertCircle, Loader2, UserPlus } from "lucide-react";
 import { Button } from "../ui/button";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
 import { Input } from "../ui/input";
-import { signUpSchema, type SignUpValues } from "../../lib/auth/schemas";
+import { ASSOCIATE_RELATIONS, signUpSchema, type SignUpValues } from "../../lib/auth/schemas";
 import { signUp } from "../../app/(auth)/actions";
 import { asm } from "./auth-header";
 import { PasswordInput } from "./password-field";
 import { AuthSuccess } from "./auth-success";
 
-/** Sign-up (AUTH-01, AUTH-02): the same card, fields, button and motion as sign-in.
- *  Students use their registration number; alumni and partners pick a username instead. */
-export function SignUpForm() {
+/** Sign-up (AUTH-01, AUTH-02). One form, two doors:
+ *  kind "student" on /sign-up asks for the MUBAS registration number;
+ *  kind "associate" on /sign-up/associate asks for a username and how the person is connected. */
+export function SignUpForm({ kind }: { kind: "student" | "associate" }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const [done, setDone] = useState(false);
   const form = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
-    defaultValues: { hasRegNo: "yes", regNo: "", username: "", name: "", email: "", password: "", consent: false },
+    defaultValues: { kind, regNo: "", username: "", relation: "", name: "", email: "", password: "", confirm: "", consent: false },
   });
-  const hasRegNo = form.watch("hasRegNo");
 
   const onSubmit = (values: SignUpValues) => {
     setError(null);
@@ -40,6 +40,8 @@ export function SignUpForm() {
     });
   };
 
+  const field = "h-12 text-base";
+
   return (
     <div className="relative">
       {done && <AuthSuccess title="Account created" message="Next: finish your profile and pay your membership invoice." />}
@@ -51,69 +53,80 @@ export function SignUpForm() {
             </p>
           )}
 
-          <fieldset className="asm" style={asm(-90, -30, -6, 0.2)}>
-            <legend className="text-sm font-semibold">Are you a MUBAS student?</legend>
-            <div className="mt-2 grid grid-cols-2 gap-1 rounded-lg border border-[#e9d9a8] bg-[#fffaf0] p-1">
-              {([["yes", "Yes, reg. number"], ["no", "No, username"]] as const).map(([v, label]) => (
-                <label key={v} className={`cursor-pointer rounded-md px-3 py-2 text-center text-sm font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring ${hasRegNo === v ? "bg-accent text-accent-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
-                  <input type="radio" className="sr-only" value={v} checked={hasRegNo === v} onChange={() => form.setValue("hasRegNo", v)} />
-                  {label}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          {hasRegNo === "yes" ? (
-            <FormField control={form.control} name="regNo" render={({ field }) => (
-              <FormItem className="asm" style={asm(90, -20, 5, 0.24)}>
+          {kind === "student" ? (
+            <FormField control={form.control} name="regNo" render={({ field: f }) => (
+              <FormItem className="asm" style={asm(90, -20, 5, 0.2)}>
                 <FormLabel>Registration number</FormLabel>
-                <FormControl><Input autoCapitalize="characters" spellCheck={false} placeholder="BIS/25/ODL/060" className="h-12 text-base" {...field} value={field.value ?? ""} /></FormControl>
+                <FormControl><Input autoCapitalize="characters" spellCheck={false} placeholder="BIS/25/ODL/060" className={field} {...f} value={f.value ?? ""} /></FormControl>
                 <FormMessage />
               </FormItem>
             )} />
           ) : (
-            <FormField control={form.control} name="username" render={({ field }) => (
-              <FormItem className="asm" style={asm(90, -20, 5, 0.24)}>
-                <FormLabel>Username</FormLabel>
-                <FormControl><Input autoComplete="username" autoCapitalize="none" spellCheck={false} className="h-12 text-base" {...field} value={field.value ?? ""} /></FormControl>
-                <FormMessage />
-              </FormItem>
-            )} />
+            <>
+              <FormField control={form.control} name="username" render={({ field: f }) => (
+                <FormItem className="asm" style={asm(90, -20, 5, 0.2)}>
+                  <FormLabel>Username</FormLabel>
+                  <FormControl><Input autoComplete="username" autoCapitalize="none" spellCheck={false} className={field} {...f} value={f.value ?? ""} /></FormControl>
+                  <FormDescription>You will sign in with this. Letters, numbers, dots or underscores.</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )} />
+              <FormField control={form.control} name="relation" render={({ field: f }) => (
+                <FormItem className="asm" style={asm(-90, -10, -4, 0.24)}>
+                  <FormLabel>How are you connected to COSISS?</FormLabel>
+                  <FormControl>
+                    <select {...f} value={f.value ?? ""}
+                      className="flex h-12 w-full rounded-md border border-input bg-background px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive">
+                      <option value="" disabled>Choose one</option>
+                      {Object.entries(ASSOCIATE_RELATIONS).map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+                    </select>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )} />
+            </>
           )}
 
-          <FormField control={form.control} name="name" render={({ field }) => (
+          <FormField control={form.control} name="name" render={({ field: f }) => (
             <FormItem className="asm" style={asm(-90, 0, -4, 0.28)}>
               <FormLabel>Full name</FormLabel>
-              <FormControl><Input autoComplete="name" className="h-12 text-base" {...field} /></FormControl>
+              <FormControl><Input autoComplete="name" className={field} {...f} /></FormControl>
               <FormMessage />
             </FormItem>
           )} />
-          <FormField control={form.control} name="email" render={({ field }) => (
+          <FormField control={form.control} name="email" render={({ field: f }) => (
             <FormItem className="asm" style={asm(90, 10, 4, 0.32)}>
               <FormLabel>Email</FormLabel>
-              <FormControl><Input type="email" autoComplete="email" autoCapitalize="none" className="h-12 text-base" {...field} /></FormControl>
+              <FormControl><Input type="email" autoComplete="email" autoCapitalize="none" className={field} {...f} /></FormControl>
               <FormMessage />
             </FormItem>
           )} />
-          <FormField control={form.control} name="password" render={({ field }) => (
+          <FormField control={form.control} name="password" render={({ field: f }) => (
             <FormItem className="asm" style={asm(-90, 30, -6, 0.36)}>
               <FormLabel>Password</FormLabel>
-              <FormControl><PasswordInput autoComplete="new-password" {...field} /></FormControl>
+              <FormControl><PasswordInput autoComplete="new-password" {...f} /></FormControl>
               <FormDescription>At least 10 characters, with a letter and a number.</FormDescription>
               <FormMessage />
             </FormItem>
           )} />
-          <FormField control={form.control} name="consent" render={({ field }) => (
-            <FormItem className="asm" style={asm(0, 40, 0, 0.4)}>
+          <FormField control={form.control} name="confirm" render={({ field: f }) => (
+            <FormItem className="asm" style={asm(90, 30, 6, 0.4)}>
+              <FormLabel>Confirm password</FormLabel>
+              <FormControl><PasswordInput autoComplete="new-password" {...f} /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="consent" render={({ field: f }) => (
+            <FormItem className="asm" style={asm(0, 40, 0, 0.44)}>
               <label className="flex items-start gap-3 text-sm">
-                <input type="checkbox" checked={field.value} onChange={(e) => field.onChange(e.target.checked)} onBlur={field.onBlur} name={field.name}
+                <input type="checkbox" checked={f.value} onChange={(e) => f.onChange(e.target.checked)} onBlur={f.onBlur} name={f.name}
                   className="mt-0.5 size-5 shrink-0 accent-[#d6aa28]" />
                 <span>I agree that COSISS keeps my details to run my membership, as set out in the society&apos;s privacy notice.</span>
               </label>
               <FormMessage />
             </FormItem>
           )} />
-          <Button type="submit" variant="gold" size="lg" className="asm w-full" style={asm(0, 70, 0, 0.44)} disabled={pending}>
+          <Button type="submit" variant="gold" size="lg" className="asm w-full" style={asm(0, 70, 0, 0.48)} disabled={pending}>
             {pending ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <UserPlus className="size-5" aria-hidden="true" />}
             {pending ? "Creating your account…" : "Create account"}
           </Button>

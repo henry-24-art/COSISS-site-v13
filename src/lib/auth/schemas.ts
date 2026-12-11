@@ -27,19 +27,26 @@ export function normaliseIdentifier(raw: string): Identifier {
   return { kind: "username", value: text.toLowerCase() };
 }
 
-/** Sign-up (AUTH-01, AUTH-02, PDATA-01): registration number OR username, plus name, email, password and consent. */
+/** Sign-up (AUTH-01, AUTH-02, PDATA-01). Two doors, one schema:
+ *  - kind "student": MUBAS students join with their registration number.
+ *  - kind "associate": people who aren't MUBAS students (alumni, staff, partners) pick a username and say who they are.
+ *  Both type the password twice. */
+export const ASSOCIATE_RELATIONS = { alumnus: "MUBAS alumnus", staff: "MUBAS lecturer or staff", partner: "Industry partner or professional", other_student: "Student at another institution", other: "Something else" } as const;
+
 export const signUpSchema = z
   .object({
-    hasRegNo: z.enum(["yes", "no"]),
+    kind: z.enum(["student", "associate"]),
     regNo: z.string().optional(),
     username: z.string().optional(),
+    relation: z.string().optional(),
     name: z.string().trim().min(3, "Enter your full name."),
     email: z.string().trim().toLowerCase().email("Enter a valid email address."),
     password: z.string().min(10, "Use at least 10 characters.").regex(/[A-Za-z]/, "Include at least one letter.").regex(/[0-9]/, "Include at least one number."),
+    confirm: z.string().min(1, "Type your password again."),
     consent: z.boolean().refine((v) => v, "Please accept the privacy notice to continue."),
   })
   .superRefine((v, ctx) => {
-    if (v.hasRegNo === "yes") {
+    if (v.kind === "student") {
       const reg = normaliseRegNo(v.regNo ?? "");
       if (!reg) ctx.addIssue({ code: "custom", path: ["regNo"], message: "Enter your registration number." });
       else if (!REGISTRATION.test(reg)) ctx.addIssue({ code: "custom", path: ["regNo"], message: "Registration number format is not valid. Example: BIS/25/ODL/060" });
@@ -47,7 +54,10 @@ export const signUpSchema = z
       const u = (v.username ?? "").trim();
       if (u.length < 3) ctx.addIssue({ code: "custom", path: ["username"], message: "Choose a username of at least 3 characters." });
       else if (!/^[a-zA-Z0-9._]+$/.test(u)) ctx.addIssue({ code: "custom", path: ["username"], message: "Use letters, numbers, dots or underscores only." });
+      else if (u.includes("/") || REGISTRATION.test(normaliseRegNo(u))) ctx.addIssue({ code: "custom", path: ["username"], message: "A username can't look like a registration number." });
+      if (!v.relation || !(v.relation in ASSOCIATE_RELATIONS)) ctx.addIssue({ code: "custom", path: ["relation"], message: "Tell us how you're connected to COSISS." });
     }
+    if (v.confirm && v.password !== v.confirm) ctx.addIssue({ code: "custom", path: ["confirm"], message: "The two passwords don't match." });
   });
 export type SignUpValues = z.infer<typeof signUpSchema>;
 

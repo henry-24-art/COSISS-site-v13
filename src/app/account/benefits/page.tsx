@@ -1,30 +1,31 @@
 import { redirect } from "next/navigation";
-import { BookOpen, FileBadge, Lightbulb, Users, Vote } from "lucide-react";
 import { requireUser } from "../../../lib/auth/dal";
 import { isLocked, userById } from "../../../lib/demo/db";
-import { PageHeader, Pill } from "../../../components/dash/ui";
+import { PageHeader } from "../../../components/dash/ui";
 
 /** Member-only area. The access guard (REN-04) sends pending, grace and lapsed members to their invoices instead.
- *  The features themselves are Phase 2; this page shows what membership opens. */
+ *  Several features arrive in Phase 2; the list says which are open now. */
 export default async function BenefitsPage() {
   const me = await requireUser("/account/benefits");
   const u = userById(me.id)!;
   if (isLocked(u.membership.state)) redirect("/account/invoices?unlock=benefits");
   const items = [
-    { Icon: BookOpen, title: "Member resources", body: "Past papers, slides and links shared by the society.", when: "Phase 2" },
-    { Icon: Lightbulb, title: "Submit an innovation", body: "Show a project you built; approved ones appear on the website.", when: "Phase 2" },
-    { Icon: Users, title: "COSISS Connect mentorship", body: "Ask for a mentor or offer to be one.", when: "Phase 2" },
-    { Icon: Vote, title: "Elections", body: "Nominate and vote for the executive. Next election: 2028.", when: "2028" },
-    { Icon: FileBadge, title: "Certificates and ID card", body: "Download your membership certificate and ID card as PDF.", when: "Phase 2" },
+    { title: "Member prices", body: "Every event you book is charged at the member price.", open: true },
+    { title: "Members-only events", body: "Workshops and sessions marked members only can be booked from Events.", open: true },
+    { title: "Member resources", body: "Past papers, slides and links shared by the society.", open: false },
+    { title: "Submit an innovation", body: "Show a project you built. Approved ones appear on the website.", open: false },
+    { title: "COSISS Connect mentorship", body: "Ask for a mentor or offer to be one.", open: false },
+    { title: "Certificates and ID card", body: "Download your membership certificate and ID card as PDF.", open: false },
   ];
   return (
-    <div className="space-y-6">
-      <PageHeader eyebrow="Membership" title="Member benefits" description="Your membership is active, so everything here is open to you." />
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {items.map(({ Icon, title, body, when }) => (
-          <li key={title} className="rounded-2xl border bg-card p-5">
-            <div className="flex items-center justify-between"><Icon className="size-6 text-primary" aria-hidden="true" /><Pill tone="blue">Coming: {when}</Pill></div>
-            <h2 className="mt-4 font-bold">{title}</h2><p className="mt-1 text-sm text-muted-foreground">{body}</p>
+    <div className="space-y-8">
+      <PageHeader title="Member benefits" description="What your membership includes, and what the team is still building." />
+      <ul className="divide-y border-b">
+        {items.map(({ title, body, open }) => (
+          <li key={title} className="grid gap-1 py-4 sm:grid-cols-[16rem_1fr_auto] sm:items-baseline sm:gap-6">
+            <h2 className="font-semibold">{title}</h2>
+            <p className="text-sm text-muted-foreground">{body}</p>
+            <p className={`text-sm font-semibold ${open ? "text-primary" : "text-muted-foreground"}`}>{open ? "Open to you" : "Being built"}</p>
           </li>
         ))}
       </ul>

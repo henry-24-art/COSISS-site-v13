@@ -21,8 +21,11 @@ export default function SignUpPage() {
           ))}
         </ol>
       </AuthHeader>
-      <div className="mt-7"><SignUpForm /></div>
+      <div className="mt-7"><SignUpForm kind="student" /></div>
       <AuthSwitch>Already have an account? <Link href="/sign-in" className="font-semibold text-primary hover:underline">Sign in</Link></AuthSwitch>
+      <p className="mt-3 text-center text-sm text-muted-foreground">
+        Not a MUBAS student? <Link href="/sign-up/associate" className="font-semibold text-primary hover:underline">Join as an associate member</Link>
+      </p>
     </>
   );
 }

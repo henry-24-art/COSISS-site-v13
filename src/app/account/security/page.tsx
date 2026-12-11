@@ -12,13 +12,13 @@ export default async function SecurityPage() {
   const failed = mine.filter((a) => a.action === "sign_in_failed").length;
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Account" title="Security" description="Every sign-in to your account is recorded. If you see one you don't recognise, sign out everywhere." />
-      {failed > 0 && <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm"><ShieldAlert className="size-5 text-amber-700" aria-hidden="true" /> {failed} failed sign-in {failed === 1 ? "attempt" : "attempts"} recently.</div>}
+      <PageHeader title="Security" description="Every sign-in to your account is recorded. If you see one you don't recognise, sign out everywhere." />
+      {failed > 0 && <div className="flex items-center gap-2 border-l-[3px] border-accent bg-[#fffbf0] py-3 pl-4 text-sm"><ShieldAlert className="size-5 text-amber-700" aria-hidden="true" /> {failed} failed sign-in {failed === 1 ? "attempt" : "attempts"} recently.</div>}
       <Panel title="Recent activity" icon={<MonitorSmartphone className="size-5 text-primary" aria-hidden="true" />}>
         {mine.length === 0 ? <p className="text-sm text-muted-foreground">Nothing recorded yet.</p> : (
           <ul className="divide-y">{mine.map((a) => (
             <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
-              <div><p className="font-semibold">{ACTION_LABEL[a.action]} {a.action === "sign_in_failed" && <Pill tone="red">Failed</Pill>}</p><p className="text-muted-foreground">{a.device} · {a.ip} · {a.location}</p></div>
+              <div><p className="font-semibold">{ACTION_LABEL[a.action]} {a.action === "sign_in_failed" && <Pill tone="red">Failed</Pill>}</p><p className="text-muted-foreground">{a.device}, {a.ip}, {a.location}</p></div>
               <time dateTime={new Date(a.at).toISOString()} className="text-muted-foreground">{dayTime(a.at)}</time>
             </li>))}</ul>
         )}

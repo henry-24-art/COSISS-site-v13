@@ -20,7 +20,7 @@ async function List({ searchParams }: { searchParams: SP }) {
   const rows = (groups[tab as keyof typeof groups] ?? groups.waiting).slice().sort((a, b) => b.appliedOn.localeCompare(a.appliedOn));
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Members" title="Applications" description="Paying the invoice activates a membership automatically. Cancel an unsuitable application from its invoice." />
+      <PageHeader title="Applications" description="Paying the invoice activates a membership automatically. Cancel an unsuitable application from its invoice." />
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard label="Waiting for payment" value={groups.waiting.length} tone="gold" />
         <StatCard label="Paid and active" value={groups.active.length} tone="green" />
@@ -34,8 +34,8 @@ async function List({ searchParams }: { searchParams: SP }) {
           return (
             <tr key={a.id}>
               <td className="p-3"><Link href={`/admin/members/${u.id}`} className="font-semibold text-primary hover:underline">{u.name}</Link><span className="block text-xs text-muted-foreground">{u.email}</span></td>
-              <td className="p-3 font-mono text-xs">{u.regNo ?? "None"}</td><td className="p-3">{u.programme.replace("BSc ", "") || "Not given"}</td><td className="p-3">{day(a.appliedOn)}</td>
-              <td className="p-3"><Link href={`/admin/invoices/${a.invoice}`} className="font-mono text-xs text-primary hover:underline">{a.invoice}</Link><span className="block text-xs text-muted-foreground">{mwk(5000)}</span></td>
+              <td className="p-3 text-xs">{u.regNo ?? "None"}</td><td className="p-3">{u.programme.replace("BSc ", "") || "Not given"}</td><td className="p-3">{day(a.appliedOn)}</td>
+              <td className="p-3"><Link href={`/admin/invoices/${a.invoice}`} className="text-xs text-primary hover:underline">{a.invoice}</Link><span className="block text-xs text-muted-foreground">{mwk(5000)}</span></td>
               <td className="p-3">{a.status === "active" ? <Pill tone="green">Paid (active)</Pill> : a.status === "cancelled" ? <><Pill>Cancelled</Pill><span className="mt-1 block text-xs text-muted-foreground">{a.reason}</span></> : <Pill tone="amber">Invoice issued</Pill>}</td>
             </tr>
           );

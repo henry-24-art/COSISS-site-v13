@@ -37,7 +37,7 @@ async function Register({ searchParams }: { searchParams: Params }) {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Members" title="Member register" description={`${rows.length} ${rows.length === 1 ? "person matches" : "people match"} these filters.`}
+      <PageHeader title="Member register" description={`${rows.length} ${rows.length === 1 ? "person matches" : "people match"} these filters.`}
         actions={canExport && <a href={`/admin/members/export?${qs({})}`} data-nowave className={btn.outline}><Download className="size-4" aria-hidden="true" /> Export CSV</a>} />
 
       <form method="get" className="flex flex-wrap gap-3" role="search">
@@ -61,8 +61,8 @@ async function Register({ searchParams }: { searchParams: Params }) {
         {slice.map((r) => (
           <tr key={r.id} className="hover:bg-surface/60">
             <td className="p-3"><Link href={`/admin/members/${r.id}`} className="font-semibold text-primary hover:underline">{r.name}</Link><span className="block text-xs text-muted-foreground">{r.email}</span></td>
-            <td className="p-3 font-mono text-xs">{r.regNo ?? "None"}</td><td className="p-3">{r.programme.replace("BSc ", "")}</td><td className="p-3">{r.yearOfStudy ?? "Graduated"}</td>
-            <td className="p-3"><StatusBadge state={r.membership.state} /></td><td className="p-3 font-mono text-xs">{r.membership.number ?? "None"}</td><td className="p-3">{r.membership.since ?? "Not yet"}</td>
+            <td className="p-3 text-xs">{r.regNo ?? "None"}</td><td className="p-3">{r.programme.replace("BSc ", "")}</td><td className="p-3">{r.yearOfStudy ?? "Graduated"}</td>
+            <td className="p-3"><StatusBadge state={r.membership.state} /></td><td className="p-3 text-xs">{r.membership.number ?? "None"}</td><td className="p-3">{r.membership.since ?? "Not yet"}</td>
           </tr>))}
       </DataTable>
 

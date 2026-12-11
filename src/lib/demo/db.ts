@@ -1,5 +1,7 @@
 import "server-only";
-import { SEED_EVENTS, SEED_USERS, generatedUsers, hashPassword, type MembershipState, type SampleEvent, type SampleUser } from "../auth/sample-data";
+import { localStamp } from "../format";
+import { content } from "../content/store";
+import { SEED_USERS, generatedUsers, hashPassword, type MembershipState, type SampleEvent, type SampleUser } from "../auth/sample-data";
 
 /** IN-MEMORY DATABASE for the prototype. Seeded once from lib/auth/sample-data.ts, kept on globalThis so it survives
  *  hot reloads, and lost when the server restarts. Every portal and admin screen reads from here, and the demo
@@ -90,45 +92,15 @@ function seed(): Db {
     applications.push({ id: `app-${u.id}`, userId: u.id, year: "2026/27", appliedOn: "2026-10-20", status: "cancelled", invoice: number, reason: i.voidReason });
   }
 
-  // Event bookings and ticket payments.
-  const events = SEED_EVENTS.map((e) => ({ ...e }));
+  // Events come from the content store (admins create them); nothing is booked until members book.
+  const events: SampleEvent[] = [];
   const bookings: Booking[] = [];
-  let tkt = 1;
-  const plan: Record<string, number> = { "e-1": 46, "e-2": 31, "e-3": 58, "e-4": 52 };
-  const eligible = users.filter((u) => !u.ban);
-  for (const ev of events) {
-    const n = plan[ev.id] ?? 0;
-    for (let k = 0; k < n; k++) {
-      const u = eligible[(k * 5 + ev.id.charCodeAt(2)) % eligible.length];
-      if (bookings.some((b) => b.eventId === ev.id && b.userId === u.id)) continue;
-      if (ev.membersOnly && !["active", "renewal_due"].includes(u.membership.state)) continue;
-      const member = ["active", "renewal_due"].includes(u.membership.state);
-      const price = (member ? ev.priceMember : ev.priceNonMember) ?? 0;
-      const unpaid = ev.id === "e-1" && k % 9 === 4;
-      const status: BookingStatus = ev.mode === "apply" && k % 7 === 3 ? "applied" : unpaid ? "awaiting_payment" : k % 23 === 11 ? "cancelled" : "confirmed";
-      const raw = addDays(ev.date.slice(0, 10), -Math.floor(2 + r() * 25));
-      const day = raw > "2026-12-10" ? addDays("2026-12-10", -Math.floor(r() * 9)) : raw; // nothing booked in the future
-      bookings.push({ id: `b-${ev.id}-${k}`, eventId: ev.id, userId: u.id, status, price, ticketRef: status === "confirmed" ? `TKT-${pad(tkt++, 5)}` : undefined, checkedIn: ev.status === "past" && status === "confirmed" && r() > 0.17, bookedOn: day });
-      if (price > 0 && (status === "confirmed" || status === "cancelled")) {
-        const channel = CHANNELS[Math.floor(r() * 6)];
-        payments.push({ ref: `PCH-${pad(++pay, 6)}`, userId: u.id, payer: u.name, source: ev.title, sourceKind: "event", eventId: ev.id, amount: price, fee: Math.round(price * 0.03), channel, status: status === "cancelled" ? "refunded" : "successful", at: `${day}T${String(9 + Math.floor(r() * 9)).padStart(2, "0")}:15` });
-      }
-    }
-  }
-  // Make sure the demo member has tickets to show.
-  for (const [eventId, userId] of [["e-2", "u-001"], ["e-1", "u-003"], ["e-4", "u-001"]] as const) {
-    if (!bookings.some((b) => b.eventId === eventId && b.userId === userId)) {
-      const ev = events.find((e) => e.id === eventId)!;
-      bookings.push({ id: `b-${eventId}-${userId}`, eventId, userId, status: "confirmed", price: ev.priceMember ?? 0, ticketRef: `TKT-${pad(tkt++, 5)}`, checkedIn: ev.status === "past", bookedOn: addDays(ev.date.slice(0, 10), -6) });
-    }
-  }
+  const tkt = 1;
   // A few payments that went wrong, for the Treasurer's lists.
   const some = (i: number) => users[10 + i];
   payments.push(
     { ref: `PCH-${pad(++pay, 6)}`, userId: some(1).id, payer: some(1).name, source: "Membership 2026/27", sourceKind: "membership", amount: MEMBERSHIP_FEE, fee: 0, channel: "Airtel Money", status: "failed", at: "2026-12-08T10:42", note: "Wallet PIN timeout" },
     { ref: `PCH-${pad(++pay, 6)}`, userId: some(2).id, payer: some(2).name, source: "Membership 2026/27", sourceKind: "membership", amount: MEMBERSHIP_FEE, fee: 0, channel: "TNM Mpamba", status: "pending", at: "2026-12-10T16:05" },
-    { ref: `PCH-${pad(++pay, 6)}`, userId: some(3).id, payer: some(3).name, source: "COSISS Hackathon 2027", sourceKind: "event", eventId: "e-1", amount: 3000, fee: 90, channel: "Airtel Money", status: "needs_review", at: "2026-12-09T21:30", note: "Paid after the 30-minute place hold expired" },
-    { ref: `OTH-${pad(++pay, 6)}`, userId: null, payer: "Blantyre Tech Hub (sponsor)", source: "Sponsorship: Hackathon 2027", sourceKind: "other", amount: 150000, fee: 0, channel: "Bank", status: "successful", at: "2026-12-04T11:00" },
   );
   payments.sort((a, b) => b.at.localeCompare(a.at));
   invoices.sort((a, b) => b.issuedOn.localeCompare(a.issuedOn));
@@ -136,6 +108,8 @@ function seed(): Db {
 }
 
 export const db: Db = (g.__cosissDb ??= seed());
+// Events live in the content store, so the admin console, the portal and the public site all read the same list.
+Object.defineProperty(db, "events", { get: () => content().events, configurable: true, enumerable: true });
 
 /* ---------------- queries ---------------- */
 export const userById = (id: string) => db.users.find((u) => u.id === id);
@@ -181,8 +155,10 @@ export function eventStats(eventId: string) {
   };
 }
 
-/* ---------------- writes (demo only) ---------------- */
+/* ---------------- writes ---------------- */
 const today = () => isoDay(new Date());
+
+export function nextTicketRef() { return `TKT-${pad(db.seq.ticket++, 5)}`; }
 
 export function nextMembershipNumber() { return `COS-2026-${pad(++db.seq.member, 4)}`; }
 
@@ -193,7 +169,7 @@ export function settleInvoice(number: string, channel: Channel, byUserId: string
   const u = userById(inv.userId)!;
   inv.status = "paid"; inv.paidOn = today(); inv.channel = channel;
   const online = channel !== "Cash" && channel !== "Bank";
-  db.payments.unshift({ ref: `${online ? "PCH" : channel === "Cash" ? "CASH" : "BNK"}-${pad(++db.seq.pay, 6)}`, userId: u.id, payer: u.name, source: inv.description, sourceKind: "membership", invoice: inv.number, amount: inv.amount, fee: online ? 150 : 0, channel, status: "successful", at: new Date().toISOString().slice(0, 16), note: byUserId && byUserId !== u.id ? "Recorded by the Treasurer" : "Demo payment" });
+  db.payments.unshift({ ref: `${online ? "PCH" : channel === "Cash" ? "CASH" : "BNK"}-${pad(++db.seq.pay, 6)}`, userId: u.id, payer: u.name, source: inv.description, sourceKind: "membership", invoice: inv.number, amount: inv.amount, fee: online ? 150 : 0, channel, status: "successful", at: localStamp(), note: byUserId && byUserId !== u.id ? "Recorded by the Treasurer" : "Verified with PayChangu" });
   u.membership = { state: "active", number: u.membership.number ?? nextMembershipNumber(), validUntil: MEMBERSHIP_YEAR.end, since: u.membership.since ?? 2026 };
   if (!u.roles.includes("member")) u.roles = [...u.roles.filter((r) => r !== "registered"), "member"];
   const app = db.applications.find((a) => a.invoice === inv.number);
@@ -235,19 +211,18 @@ export function bookEvent(userId: string, eventId: string) {
   if (eventStats(eventId).confirmed >= ev.capacity) return { ok: false as const, message: "This event is full." };
   const price = priceFor(ev, u.membership.state);
   const applying = ev.mode === "apply";
-  const b: Booking = { id: `b-${eventId}-${userId}-${Date.now()}`, eventId, userId, price, checkedIn: false, bookedOn: today(), status: applying ? "applied" : "confirmed", ticketRef: applying ? undefined : `TKT-${pad(db.seq.ticket++, 5)}` };
+  // Free places are confirmed at once. Paid places wait for a verified payment (EVT-04, PAY-02) before a ticket is issued.
+  const status: BookingStatus = applying ? "applied" : price > 0 ? "awaiting_payment" : "confirmed";
+  const b: Booking = { id: `b-${eventId}-${userId}-${Date.now()}`, eventId, userId, price, checkedIn: false, bookedOn: today(), status, ticketRef: status === "confirmed" ? `TKT-${pad(db.seq.ticket++, 5)}` : undefined };
   db.bookings.push(b);
-  if (!applying && price > 0) {
-    db.payments.unshift({ ref: `PCH-${pad(++db.seq.pay, 6)}`, userId, payer: u.name, source: ev.title, sourceKind: "event", eventId, amount: price, fee: Math.round(price * 0.03), channel: "Airtel Money", status: "successful", at: new Date().toISOString().slice(0, 16), note: "Demo payment" });
-  }
   return { ok: true as const, booking: b };
 }
 
-export function createUser(input: { name: string; regNo?: string; username: string; email: string; password: string }) {
+export function createUser(input: { name: string; regNo?: string; username: string; email: string; password: string; associate?: boolean }) {
   const id = `u-${pad(db.users.length + 100, 3)}`;
   const u: SampleUser = {
     id, name: input.name, regNo: input.regNo, username: input.username, email: input.email, emailVerified: false, phone: "",
-    programme: "", department: "", yearOfStudy: null, roles: ["registered"], membership: { state: "none" }, createdAt: today(),
+    programme: "", department: "", yearOfStudy: null, studentStatus: input.associate ? "non_student" : undefined, roles: ["registered"], membership: { state: "none" }, createdAt: today(),
     ...hashPassword(input.password),
   };
   db.users.push(u);

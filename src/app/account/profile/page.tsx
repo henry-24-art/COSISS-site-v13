@@ -17,7 +17,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: SP }
   return (
     <div className="space-y-6">
       {sp.from === "apply" && gaps.length > 0 && <Notice tone="warning" title="Finish your profile to apply for membership">Still missing: {gaps.join(", ")}.</Notice>}
-      <PageHeader eyebrow="Account" title="Your profile" description="The society uses these details for your membership card and records." />
+      <PageHeader title="Your profile" description="The society uses these details for your membership card and records." />
       <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
         <Panel title="Personal details">
           <div className="mb-5">
@@ -33,7 +33,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: SP }
           <Panel title="Sign-in details">
             <dl className="space-y-3 text-sm">
               <div><dt className="text-muted-foreground">Username</dt><dd className="font-semibold">{u.username}</dd></div>
-              <div><dt className="text-muted-foreground">Registration number</dt><dd className="font-mono font-semibold">{u.regNo ?? "None"}</dd></div>
+              <div><dt className="text-muted-foreground">Registration number</dt><dd className="font-semibold">{u.regNo ?? "None"}</dd></div>
               <div><dt className="text-muted-foreground">Email</dt><dd className="font-semibold">{u.email} {u.emailVerified ? "(verified)" : "(not verified)"}</dd></div>
               <div><dt className="text-muted-foreground">Account created</dt><dd className="font-semibold">{day(u.createdAt)}</dd></div>
             </dl>

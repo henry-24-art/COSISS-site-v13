@@ -1,73 +1,70 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { CharText } from "../motion/char-text";
+import { toDate } from "../../lib/format";
 
 /** DASHBOARD BUILDING BLOCKS shared by the member portal and the admin console, so both read as one product.
  *  Server components; colours come from the tokens in globals.css. */
 
-export function PageHeader({ eyebrow, title, description, actions, crumbs }: {
+export function PageHeader({ title, description, actions, crumbs }: {
+  /** kept so older call sites compile; no longer drawn (no eyebrow above every heading) */
   eyebrow?: string; title: string; description?: string; actions?: React.ReactNode; crumbs?: { href: string; label: string }[];
 }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4">
+    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-foreground/85 pb-6">
       <div className="min-w-0">
         {crumbs && (
-          <nav aria-label="Breadcrumb" className="mb-2">
+          <nav aria-label="Breadcrumb" className="mb-3">
             <ol className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
               {crumbs.map((c) => (
-                <li key={c.href} className="flex items-center gap-1"><Link href={c.href} className="hover:text-foreground hover:underline">{c.label}</Link><ChevronRight className="size-3.5" aria-hidden="true" /></li>
+                <li key={c.href} className="flex items-center gap-1"><Link href={c.href} className="hover:text-primary hover:underline">{c.label}</Link><ChevronRight className="size-3.5" aria-hidden="true" /></li>
               ))}
             </ol>
           </nav>
         )}
-        {eyebrow && <p className="text-sm font-semibold text-primary">{eyebrow}</p>}
-        <CharText as="h1" text={title} className="display mt-1 text-[clamp(2rem,4.5vw,3rem)]" />
-        {description && <CharText as="p" effect="telegram" text={description} className="mt-2 block max-w-2xl text-muted-foreground" delay={0.35} />}
+        <CharText as="h1" text={title} className="display text-[clamp(2.1rem,4.6vw,3.25rem)] leading-[1.02]" />
+        {description && <p className="mt-3 max-w-2xl text-[0.97rem] text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </header>
   );
 }
 
-const TONES = {
-  default: "bg-card",
-  gold: "bg-[#fff8e1] border-[#ecd48a]",
-  blue: "bg-[#eef3fc] border-[#c9d8f3]",
-  green: "bg-emerald-50 border-emerald-200",
-  red: "bg-red-50 border-red-200",
-} as const;
+/** A figure in a ledger row: a rule on top, the number large, no tinted box. "gold" marks the one figure that needs action. */
+const RULE = { default: "border-foreground/80", gold: "border-accent", blue: "border-primary", green: "border-foreground/80", red: "border-destructive" } as const;
 
-export function StatCard({ label, value, hint, icon, tone = "default", href }: {
-  label: string; value: React.ReactNode; hint?: React.ReactNode; icon?: React.ReactNode; tone?: keyof typeof TONES; href?: string;
+export function StatCard({ label, value, hint, tone = "default", href }: {
+  label: string; value: React.ReactNode; hint?: React.ReactNode; icon?: React.ReactNode; tone?: keyof typeof RULE; href?: string;
 }) {
   const body = (
     <>
-      <div className="flex items-center justify-between gap-2 text-sm font-semibold text-muted-foreground">{label}{icon}</div>
-      <p className="mt-2 font-display text-3xl font-extrabold tracking-tight tabular-nums">{value}</p>
-      {hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className="mt-1.5 font-display text-[2rem] font-extrabold leading-none tracking-tight tabular-nums">{value}</p>
+      {hint && <p className="mt-2 text-sm text-muted-foreground">{hint}</p>}
     </>
   );
-  const cls = `block rounded-2xl border p-5 ${TONES[tone]}`;
-  return href ? <Link href={href} className={`${cls} cosiss-card-link hover:border-primary/40`}>{body}</Link> : <div className={cls}>{body}</div>;
+  const cls = `block border-t-2 pt-3 ${RULE[tone]}`;
+  return href ? <Link href={href} className={`${cls} group transition-colors hover:border-primary [&>p:nth-child(2)]:group-hover:text-primary`}>{body}</Link> : <div className={cls}>{body}</div>;
 }
 
-export function Panel({ title, icon, action, children, className = "", id }: {
+/** A titled section: hairline on top, heading on the left, one quiet link on the right. No box, no icon. */
+export function Panel({ title, action, children, className = "", id }: {
   title: string; icon?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string; id?: string;
 }) {
   const hid = id ?? `p-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   return (
-    <section aria-labelledby={hid} className={`rounded-2xl border bg-card p-5 ${className}`}>
-      <div className="flex items-center justify-between gap-3">
-        <h2 id={hid} className="flex items-center gap-2 font-bold">{icon}{title}</h2>
+    <section aria-labelledby={hid} className={`border-t border-border pt-4 ${className}`}>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id={hid} className="font-display text-xl font-extrabold tracking-tight">{title}</h2>
         {action}
       </div>
-      <div className="mt-4">{children}</div>
+      <div className="mt-3">{children}</div>
     </section>
   );
 }
 
 export function PanelLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return <Link href={href} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">{children}<ChevronRight className="size-4" aria-hidden="true" /></Link>;
+  return <Link href={href} className="text-sm font-semibold text-primary underline-offset-4 hover:underline">{children}</Link>;
 }
 
 /** Horizontal bars with the numbers written out (never colour alone). */
@@ -80,8 +77,8 @@ export function BarList({ items, format = (n: number) => n.toLocaleString("en-GB
       {items.map((i) => (
         <li key={i.label}>
           <div className="flex items-baseline justify-between gap-3 text-sm"><span className="font-medium">{i.label}</span><span className="font-semibold tabular-nums">{format(i.value)}</span></div>
-          <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-surface" aria-hidden="true">
-            <div className="dash-bar h-full rounded-full" style={{ width: `${(i.value / max) * 100}%`, background: i.color ?? "var(--primary)" }} />
+          <div className="mt-1.5 h-1.5 overflow-hidden bg-surface" aria-hidden="true">
+            <div className="dash-bar h-full" style={{ width: `${(i.value / max) * 100}%`, background: i.color ?? "var(--primary)" }} />
           </div>
         </li>
       ))}
@@ -102,7 +99,7 @@ export function ColumnChart({ data, format = (n: number) => n.toLocaleString("en
           {data.map((d) => (
             <div key={d.label} className="group relative flex h-full flex-1 flex-col justify-end" style={{ maxWidth: `${w}%` }}>
               <span className="mb-1 text-center text-[11px] font-semibold tabular-nums text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">{format(d.value)}</span>
-              <div className={`dash-col rounded-t-md ${d.highlight ? "bg-accent" : "bg-primary/80"}`} style={{ height: `${Math.max(2, (d.value / max) * 100)}%` }} />
+              <div className={`dash-col ${d.highlight ? "bg-accent" : "bg-primary"}`} style={{ height: `${Math.max(2, (d.value / max) * 100)}%` }} />
             </div>
           ))}
         </div>
@@ -124,8 +121,8 @@ export function Tabs({ base, current, tabs }: { base: string; current: string; t
         const on = t.id === current;
         return (
           <Link key={t.id} href={`${base}?tab=${t.id}`} aria-current={on ? "page" : undefined} scroll={false}
-            className={`-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-semibold ${on ? "border-accent text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
-            {t.label}{t.count !== undefined && <span className="rounded-full bg-surface px-2 py-0.5 text-xs tabular-nums">{t.count}</span>}
+            className={`-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-semibold ${on ? "border-accent text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
+            {t.label}{t.count !== undefined && <span className="text-xs tabular-nums text-muted-foreground">{t.count}</span>}
           </Link>
         );
       })}
@@ -133,48 +130,49 @@ export function Tabs({ base, current, tabs }: { base: string; current: string; t
   );
 }
 
-export function EmptyState({ icon, title, children }: { icon?: React.ReactNode; title: string; children?: React.ReactNode }) {
+export function EmptyState({ title, children, action }: { icon?: React.ReactNode; title: string; children?: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="grid place-items-center rounded-xl border border-dashed px-6 py-10 text-center">
-      {icon && <div className="text-muted-foreground">{icon}</div>}
-      <p className="mt-2 font-semibold">{title}</p>
-      {children && <div className="mt-1 max-w-sm text-sm text-muted-foreground">{children}</div>}
+    <div className="py-6">
+      <p className="font-semibold">{title}</p>
+      {children && <div className="mt-1 max-w-md text-sm text-muted-foreground">{children}</div>}
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }
 
-/** Table shell with the styles both areas use. */
+/** Table shell for both areas: ruled top and bottom, no card around it. */
 export function DataTable({ caption, head, children, minWidth = 680, empty }: { caption: string; head: string[]; children: React.ReactNode; minWidth?: number; empty?: React.ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border bg-card">
+    <div className="overflow-x-auto border-b">
       <table className="w-full text-left text-sm" style={{ minWidth }}>
         <caption className="sr-only">{caption}</caption>
-        <thead className="border-b bg-surface text-xs font-semibold text-muted-foreground"><tr>{head.map((h) => <th key={h} scope="col" className="p-3">{h}</th>)}</tr></thead>
-        <tbody className="divide-y">{children}</tbody>
+        <thead className="border-b border-foreground/80 text-xs font-semibold text-muted-foreground"><tr>{head.map((h) => <th key={h} scope="col" className="px-3 pb-2.5 pt-1 first:pl-0">{h}</th>)}</tr></thead>
+        <tbody className="divide-y [&_td:first-child]:pl-0">{children}</tbody>
       </table>
       {empty}
     </div>
   );
 }
 
+/** Status as a coloured dot and a word: readable without the colour, quieter than a filled badge. */
 export function Pill({ children, tone = "slate" }: { children: React.ReactNode; tone?: "slate" | "green" | "amber" | "red" | "blue" | "gold" }) {
-  const c = { slate: "bg-slate-100 text-slate-700 border-slate-200", green: "bg-emerald-50 text-emerald-800 border-emerald-200", amber: "bg-amber-50 text-amber-900 border-amber-200", red: "bg-red-50 text-red-800 border-red-200", blue: "bg-blue-50 text-blue-800 border-blue-200", gold: "bg-[#fff4d1] text-[#6b4e00] border-[#ecd48a]" }[tone];
-  return <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-bold ${c}`}>{children}</span>;
+  const dot = { slate: "bg-slate-400", green: "bg-emerald-600", amber: "bg-amber-500", red: "bg-red-600", blue: "bg-primary", gold: "bg-accent" }[tone];
+  return <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-foreground/85"><span aria-hidden="true" className={`size-1.5 rounded-full ${dot}`} />{children}</span>;
 }
 
 export const btn = {
-  gold: "inline-flex h-10 items-center justify-center gap-2 rounded-md border border-accent bg-accent px-4 text-sm font-bold text-accent-foreground hover:bg-accent/90 disabled:opacity-50",
-  dark: "inline-flex h-10 items-center justify-center gap-2 rounded-md bg-foreground px-4 text-sm font-bold text-background hover:opacity-90 disabled:opacity-50",
-  outline: "inline-flex h-10 items-center justify-center gap-2 rounded-md border bg-card px-4 text-sm font-bold hover:bg-surface disabled:opacity-50",
-  danger: "inline-flex h-10 items-center justify-center gap-2 rounded-md bg-destructive px-4 text-sm font-bold text-white hover:opacity-90 disabled:opacity-50",
+  gold: "inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-accent px-4 text-sm font-bold text-accent-foreground transition-colors hover:bg-[#c3961f] disabled:cursor-not-allowed disabled:opacity-50",
+  dark: "inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-bold text-primary-foreground transition-colors hover:bg-[#284d91] disabled:cursor-not-allowed disabled:opacity-50",
+  outline: "inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md border border-foreground/25 bg-background px-4 text-sm font-bold transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-50",
+  danger: "inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-destructive px-4 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50",
 };
 
 export function DateTile({ date }: { date: string }) {
-  const d = new Date(date);
+  const d = toDate(date);
   return (
-    <div className="grid w-12 shrink-0 place-items-center rounded-lg border bg-surface py-1 text-center leading-tight" aria-hidden="true">
-      <span className="text-[10px] font-bold uppercase text-primary">{d.toLocaleDateString("en-GB", { month: "short", timeZone: "Africa/Blantyre" })}</span>
-      <span className="font-display text-lg font-extrabold">{d.toLocaleDateString("en-GB", { day: "numeric", timeZone: "Africa/Blantyre" })}</span>
+    <div className="w-11 shrink-0 text-center leading-none" aria-hidden="true">
+      <span className="block text-xs font-bold text-primary">{d.toLocaleDateString("en-GB", { month: "short", timeZone: "Africa/Blantyre" })}</span>
+      <span className="mt-0.5 block font-display text-2xl font-extrabold">{d.toLocaleDateString("en-GB", { day: "numeric", timeZone: "Africa/Blantyre" })}</span>
     </div>
   );
 }

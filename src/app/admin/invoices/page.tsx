@@ -28,7 +28,7 @@ async function List({ searchParams }: { searchParams: SP }) {
   const qs = new URLSearchParams(Object.fromEntries(Object.entries(f).filter(([, v]) => v))).toString();
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Finance" title="Invoices" description="Every membership invoice, with its pay link. Open one to void it or record cash." actions={<a href={`/admin/invoices/export?${qs}`} data-nowave className={btn.outline}><Download className="size-4" aria-hidden="true" /> Export CSV</a>} />
+      <PageHeader title="Invoices" description="Every membership invoice. Open one to void it or record cash." actions={<a href={`/admin/invoices/export?${qs}`} data-nowave className={btn.outline}><Download className="size-4" aria-hidden="true" /> Export CSV</a>} />
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard label="Paid" value={mwk(sum(["paid"]))} tone="green" />
         <StatCard label="Outstanding" value={mwk(sum(["issued", "overdue"]))} tone="gold" />
@@ -47,7 +47,7 @@ async function List({ searchParams }: { searchParams: SP }) {
         empty={rows.length === 0 ? <p className="p-8 text-center text-sm text-muted-foreground">No invoices match.</p> : undefined}>
         {rows.slice(0, 60).map((i) => (
           <tr key={i.number} className="hover:bg-surface/60">
-            <td className="p-3"><Link href={`/admin/invoices/${i.number}`} className="font-mono text-xs font-semibold text-primary hover:underline">{i.number}</Link></td>
+            <td className="p-3"><Link href={`/admin/invoices/${i.number}`} className="text-xs font-semibold text-primary hover:underline">{i.number}</Link></td>
             <td className="p-3">{userById(i.userId)?.name}</td><td className="p-3">{i.description}</td><td className="p-3">{day(i.issuedOn)}</td><td className="p-3">{day(i.due)}</td>
             <td className="p-3 font-semibold tabular-nums">{mwk(i.amount)}</td><td className="p-3"><InvoiceStatus s={i.status} /></td>
           </tr>))}

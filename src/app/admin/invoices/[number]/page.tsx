@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { Ban, Banknote, ExternalLink } from "lucide-react";
+import { Ban, Banknote } from "lucide-react";
 import { requireAdmin } from "../../../../lib/auth/dal";
 import { db, userById } from "../../../../lib/demo/db";
 import { day, dayTime, mwk } from "../../../../lib/format";
@@ -9,7 +9,6 @@ import { PageHeader, Panel, PayStatus, btn } from "../../../../components/dash/u
 import { InvoiceStatus } from "../../../../components/dash/invoice-status";
 import { Notice } from "../../../../components/portal/notice";
 import { PageSkeleton } from "../../../../components/portal/skeleton";
-import { PseudoQr } from "../../../../components/portal/pseudo-qr";
 import { recordPaymentAction, voidInvoiceAction } from "../../actions";
 
 type Props = { params: Promise<{ number: string }>; searchParams: Promise<{ done?: string; error?: string }> };
@@ -42,15 +41,11 @@ async function Detail({ params, searchParams }: Props) {
           </dl>
           <h3 className="mt-6 text-sm font-bold">Payments against this invoice</h3>
           {pays.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">None yet.</p> : (
-            <ul className="mt-2 divide-y text-sm">{pays.map((p) => <li key={p.ref} className="flex items-center justify-between py-2"><span>{dayTime(p.at)} · {p.channel} · <span className="font-mono text-xs">{p.ref}</span></span><PayStatus s={p.status} /></li>)}</ul>
+            <ul className="mt-2 divide-y text-sm">{pays.map((p) => <li key={p.ref} className="flex items-center justify-between py-2"><span>{dayTime(p.at)}, {p.channel}, <span className="text-xs">{p.ref}</span></span><PayStatus s={p.status} /></li>)}</ul>
           )}
           <p className="mt-4"><Link href={`/admin/members/${u.id}?tab=invoices`} className="text-sm font-semibold text-primary hover:underline">Open {u.name.split(" ")[0]}&apos;s record</Link></p>
         </Panel>
         <div className="space-y-5">
-          <Panel title="Pay link">
-            <div className="flex items-center gap-4"><PseudoQr value={`pay:${inv.number}`} size={96} /><p className="text-sm text-muted-foreground">Members pay from their portal or this link. Each click starts a fresh PayChangu checkout for the amount still owed.</p></div>
-            <p className="mt-3 flex items-center gap-1 break-all font-mono text-xs text-muted-foreground"><ExternalLink className="size-3.5 shrink-0" aria-hidden="true" /> cosiss.mw/pay/{inv.number}</p>
-          </Panel>
           {open && can("payments.record") && (
             <Panel title="Record cash or bank payment">
               <form action={recordPaymentAction.bind(null, inv.number)} className="space-y-3">

@@ -16,7 +16,7 @@ export default async function AnalyticsPage() {
   const events = db.events.filter((e) => e.status !== "draft");
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Insights" title="Analytics" description="Who our members are, how many renew, and how events are doing." />
+      <PageHeader title="Analytics" description="Who our members are, how many renew, and how events are doing." />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Active members" value={c.active + c.renewal_due} tone="green" />
         <StatCard label="Renewal rate" value={pct(renewed, lastYear.length)} hint={`${renewed} of ${lastYear.length} members from earlier years renewed`} tone="blue" />

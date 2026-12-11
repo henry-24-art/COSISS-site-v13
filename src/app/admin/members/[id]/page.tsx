@@ -61,11 +61,11 @@ async function Detail({ params, searchParams }: Props) {
         <div className="space-y-5">
           <DataTable caption="Invoices" head={["Invoice", "For", "Issued", "Due", "Amount", "Status"]} minWidth={640}
             empty={invoices.length === 0 ? <p className="p-6 text-center text-sm text-muted-foreground">No invoices.</p> : undefined}>
-            {invoices.map((i) => <tr key={i.number}><td className="p-3 font-mono text-xs">{i.number}</td><td className="p-3">{i.description}</td><td className="p-3">{day(i.issuedOn)}</td><td className="p-3">{day(i.due)}</td><td className="p-3 font-semibold">{mwk(i.amount)}</td><td className="p-3"><InvoiceStatus s={i.status} /></td></tr>)}
+            {invoices.map((i) => <tr key={i.number}><td className="p-3 text-xs">{i.number}</td><td className="p-3">{i.description}</td><td className="p-3">{day(i.issuedOn)}</td><td className="p-3">{day(i.due)}</td><td className="p-3 font-semibold">{mwk(i.amount)}</td><td className="p-3"><InvoiceStatus s={i.status} /></td></tr>)}
           </DataTable>
           <DataTable caption="Payments" head={["When", "For", "Channel", "Reference", "Amount", "Status"]} minWidth={640}
             empty={payments.length === 0 ? <p className="p-6 text-center text-sm text-muted-foreground">No payments.</p> : undefined}>
-            {payments.map((p) => <tr key={p.ref}><td className="whitespace-nowrap p-3">{dayTime(p.at)}</td><td className="p-3">{p.source}</td><td className="p-3">{p.channel}</td><td className="p-3 font-mono text-xs">{p.ref}</td><td className="p-3 font-semibold">{mwk(p.amount)}</td><td className="p-3"><PayStatus s={p.status} /></td></tr>)}
+            {payments.map((p) => <tr key={p.ref}><td className="whitespace-nowrap p-3">{dayTime(p.at)}</td><td className="p-3">{p.source}</td><td className="p-3">{p.channel}</td><td className="p-3 text-xs">{p.ref}</td><td className="p-3 font-semibold">{mwk(p.amount)}</td><td className="p-3"><PayStatus s={p.status} /></td></tr>)}
           </DataTable>
         </div>
       )}
@@ -73,7 +73,7 @@ async function Detail({ params, searchParams }: Props) {
       {tab === "events" && (
         <DataTable caption="Event bookings" head={["Event", "Date", "Status", "Ticket", "Price", "Checked in"]} minWidth={640}
           empty={bookings.length === 0 ? <p className="p-6 text-center text-sm text-muted-foreground">No bookings.</p> : undefined}>
-          {bookings.map((b) => { const e = eventById(b.eventId)!; return <tr key={b.id}><td className="p-3 font-semibold">{e.title}</td><td className="p-3">{day(e.date)}</td><td className="p-3">{b.status.replace("_", " ")}</td><td className="p-3 font-mono text-xs">{b.ticketRef ?? "None"}</td><td className="p-3">{b.price ? mwk(b.price) : "Free"}</td><td className="p-3">{b.checkedIn ? "Yes" : "No"}</td></tr>; })}
+          {bookings.map((b) => { const e = eventById(b.eventId)!; return <tr key={b.id}><td className="p-3 font-semibold">{e.title}</td><td className="p-3">{day(e.date)}</td><td className="p-3">{b.status.replace("_", " ")}</td><td className="p-3 text-xs">{b.ticketRef ?? "None"}</td><td className="p-3">{b.price ? mwk(b.price) : "Free"}</td><td className="p-3">{b.checkedIn ? "Yes" : "No"}</td></tr>; })}
         </DataTable>
       )}
 
@@ -82,7 +82,7 @@ async function Detail({ params, searchParams }: Props) {
           {activity.length === 0 ? <p className="text-sm text-muted-foreground">Nothing recorded since the server started.</p> : (
             <ol className="relative space-y-4 border-l-2 pl-5">{activity.map((a) => (
               <li key={a.id} className="relative text-sm"><span className="absolute -left-[27px] top-1.5 size-3 rounded-full bg-accent" aria-hidden="true" />
-                <p className="font-semibold">{ACTION_LABEL[a.action]}</p><p className="text-muted-foreground">{dayTime(a.at)} · {a.device} · {a.ip}{a.detail ? ` · ${a.detail}` : ""}</p></li>))}</ol>
+                <p className="font-semibold">{ACTION_LABEL[a.action]}</p><p className="text-muted-foreground">{dayTime(a.at)}, {a.device}, {a.ip}{a.detail ? `, ${a.detail}` : ""}</p></li>))}</ol>
           )}
         </Panel>
       )}

@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "../../lib/auth/dal";
 import { describeDevice, record } from "../../lib/auth/store";
-import { settleInvoice, voidInvoice, type Channel } from "../../lib/demo/db";
+import { localStamp } from "../../lib/format";
+import { db, nextTicketRef, settleInvoice, userById, voidInvoice, type Channel } from "../../lib/demo/db";
 
 async function who() {
   const h = await headers();
@@ -31,4 +32,19 @@ export async function recordPaymentAction(number: string, formData: FormData) {
   if (inv) record({ userId: admin.id, who: admin.name, action: "payment_recorded", ...(await who()), detail: `${number}: ${channel}, MWK ${inv.amount}` });
   revalidatePath("/", "layout");
   redirect(`/admin/invoices/${number}?done=recorded`);
+}
+
+/** A paid event place reserved from the portal is confirmed when the Treasurer records the money (EVT-04). */
+export async function recordTicketPaymentAction(bookingId: string, formData: FormData) {
+  const admin = await requireAdmin("/admin/events", "payments.record");
+  const b = db.bookings.find((x) => x.id === bookingId);
+  if (!b || b.status !== "awaiting_payment") redirect(`/admin/events/${b?.eventId ?? ""}`);
+  const channel: Channel = formData.get("channel") === "Bank" ? "Bank" : "Cash";
+  const u = userById(b.userId)!;
+  const ev = db.events.find((e) => e.id === b.eventId)!;
+  b.status = "confirmed"; b.ticketRef = nextTicketRef();
+  db.payments.unshift({ ref: `${channel === "Cash" ? "CASH" : "BNK"}-${String(++db.seq.pay).padStart(6, "0")}`, userId: u.id, payer: u.name, source: ev.title, sourceKind: "event", eventId: ev.id, amount: b.price, fee: 0, channel, status: "successful", at: localStamp(), note: "Recorded by the Treasurer" });
+  record({ userId: admin.id, who: admin.name, action: "ticket_payment_recorded", ...(await who()), detail: `${u.name}, ${ev.title}: ${channel}, MWK ${b.price}` });
+  revalidatePath("/", "layout");
+  redirect(`/admin/events/${ev.id}?tab=bookings&done=ticket-paid`);
 }

@@ -7,32 +7,22 @@ import { Lock, Menu, X } from "lucide-react";
 import { LogoMark } from "../shared/logo-mark";
 
 /** One sidebar for both signed-in areas (TRD 22.3): grouped links, the current page marked, a slide-out panel on phones.
- *  tone "light" is the member portal (white and gold), tone "dark" the admin console (navy). */
+ *  Both tones are white; "dark" (admin) only adds a blue top edge so staff can tell where they are. */
 export type SideItem = { href: string; label: string; icon: React.ReactNode; built?: boolean; locked?: boolean; badge?: string | number };
 export type SideGroup = { label?: string; items: SideItem[] };
 
-const T = {
-  light: {
-    aside: "border-r bg-card text-foreground",
-    group: "text-muted-foreground",
-    on: "bg-[#fff4d1] text-foreground shadow-[inset_3px_0_0_var(--accent)]",
-    off: "text-foreground/70 hover:bg-surface hover:text-foreground",
-    dim: "text-foreground/35",
-    badge: "bg-accent text-accent-foreground",
-    bar: "border-b bg-card text-foreground",
-    rule: "border-border",
-  },
-  dark: {
-    aside: "bg-[#0b1d45] text-white",
-    group: "text-white/50",
-    on: "bg-white/15 text-white shadow-[inset_3px_0_0_var(--accent)]",
-    off: "text-white/75 hover:bg-white/10 hover:text-white",
-    dim: "text-white/35",
-    badge: "bg-accent text-accent-foreground",
-    bar: "bg-[#0b1d45] text-white",
-    rule: "border-white/15",
-  },
+/** Both areas share one white rail: blue type, a gold bar marks where you are. The admin rail adds a blue top edge. */
+const BASE = {
+  aside: "border-r bg-background text-foreground",
+  group: "text-muted-foreground",
+  on: "text-primary shadow-[inset_2px_0_0_var(--accent)] bg-[#f6f8fd]",
+  off: "text-foreground/75 hover:text-primary",
+  dim: "text-foreground/35",
+  badge: "text-accent-foreground bg-[#f3e2ad]",
+  bar: "border-b bg-background text-foreground",
+  rule: "border-border",
 };
+const T = { light: BASE, dark: { ...BASE, aside: `${BASE.aside} border-t-4 border-t-primary` , bar: `${BASE.bar} border-t-4 border-t-primary` } };
 
 function Links({ groups, tone, root, onNavigate }: { groups: SideGroup[]; tone: keyof typeof T; root: string; onNavigate?: () => void }) {
   const path = usePathname();
@@ -50,7 +40,7 @@ function Links({ groups, tone, root, onNavigate }: { groups: SideGroup[]; tone: 
                   <li key={href}>
                     <span aria-disabled="true" className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold ${t.dim}`}>
                       {icon} {label}
-                      <span className="ml-auto rounded bg-current/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">Soon</span>
+                      <span className="ml-auto text-xs font-medium">Later</span>
                     </span>
                   </li>
                 );
@@ -58,7 +48,7 @@ function Links({ groups, tone, root, onNavigate }: { groups: SideGroup[]; tone: 
               return (
                 <li key={href}>
                   <Link href={href} onClick={onNavigate} aria-current={on ? "page" : undefined}
-                    className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold transition-colors ${on ? t.on : t.off}`}>
+                    className={`flex items-center gap-3 px-3 py-2.5 text-sm font-semibold transition-colors ${on ? t.on : t.off}`}>
                     {icon} <span className="truncate">{label}</span>
                     {locked && <Lock className="ml-auto size-3.5 opacity-60" aria-label="Locked until your membership is paid" />}
                     {badge !== undefined && !locked && <span className={`ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${t.badge}`}>{badge}</span>}
@@ -84,8 +74,8 @@ export function DashSidebar({ groups, tone, title, root, footer }: { groups: Sid
   }, [open]);
 
   const brand = (
-    <Link href="/home" className="flex items-center gap-2.5 px-3 py-2 font-black uppercase tracking-[0.14em]">
-      <LogoMark size={30} /> <span>COSISS <span className="font-semibold normal-case tracking-normal opacity-70">{title}</span></span>
+    <Link href="/home" className="flex items-center gap-2.5 px-3 py-2">
+      <LogoMark size={30} /> <span className="font-display text-lg font-extrabold">COSISS <span className="font-sans text-sm font-semibold text-muted-foreground">{title}</span></span>
     </Link>
   );
 

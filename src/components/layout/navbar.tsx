@@ -68,11 +68,8 @@ export function Navbar({ desktopAuth, mobileAuth }: { desktopAuth: React.ReactNo
                     </SheetClose>
                   </li>
                 ))}
-                <li>
-                  <SheetClose asChild>
-                    {mobileAuth}
-                  </SheetClose>
-                </li>
+                {/* Not wrapped in SheetClose: it streams in through Suspense, so it isn't a single element (that made a button inside a button). */}
+                <li>{mobileAuth}</li>
                 <li className="pt-4">
                   <SheetClose asChild>
                     <Button

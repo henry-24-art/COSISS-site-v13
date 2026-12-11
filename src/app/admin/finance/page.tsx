@@ -29,15 +29,15 @@ async function Finance({ searchParams }: { searchParams: SP }) {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Finance" title="Treasurer dashboard" description="Where the money came from, how it was paid, and what members still owe." actions={
+      <PageHeader title="Treasurer dashboard" description="Where the money came from, how it was paid, and what members still owe." actions={
         <nav aria-label="Period" className="flex flex-wrap gap-1 rounded-lg border bg-card p-1">
           {PERIODS.map((p) => <Link key={p} href={`/admin/finance?period=${p}`} aria-current={p === period ? "page" : undefined} className={`rounded-md px-3 py-1.5 text-sm font-semibold ${p === period ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}>{PERIOD_LABEL[p].replace("Membership year ", "")}</Link>)}
         </nav>} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Money received" value={mwk(s.received)} hint={`${s.count} payments · ${PERIOD_LABEL[period]}`} icon={<Banknote className="size-4" aria-hidden="true" />} tone="green" />
+        <StatCard label="Money received" value={mwk(s.received)} hint={`${s.count} payments, ${PERIOD_LABEL[period]}`} icon={<Banknote className="size-4" aria-hidden="true" />} tone="green" />
         <StatCard label="Invoiced" value={mwk(s.invoiced)} hint="Membership invoices issued in the period" icon={<HandCoins className="size-4" aria-hidden="true" />} tone="blue" />
-        <StatCard label="Still owed by members" value={mwk(s.outstandingTotal)} hint={`${s.outstandingCount} invoices · ${pct(Math.round(s.collectionRate * 100), 100)} of this year collected`} icon={<Hourglass className="size-4" aria-hidden="true" />} tone="gold" href="/admin/invoices?status=open" />
+        <StatCard label="Still owed by members" value={mwk(s.outstandingTotal)} hint={`${s.outstandingCount} invoices, ${pct(Math.round(s.collectionRate * 100), 100)} of this year collected`} icon={<Hourglass className="size-4" aria-hidden="true" />} tone="gold" href="/admin/invoices?status=open" />
         <StatCard label="Refunded" value={mwk(s.refunded)} hint={`PayChangu fees ${mwk(s.fees)}`} icon={<Undo2 className="size-4" aria-hidden="true" />} />
       </div>
 
@@ -73,7 +73,7 @@ async function Finance({ searchParams }: { searchParams: SP }) {
             <tr key={p.ref}>
               <td className="whitespace-nowrap p-3">{dayTime(p.at)}</td>
               <td className="p-3">{p.status === "refunded" ? "Money out" : "Money in"}: <b>{p.payer}</b> {p.status === "refunded" ? "was refunded for" : "paid"} {p.source}{p.note && <span className="block text-xs text-muted-foreground">{p.note}</span>}</td>
-              <td className="p-3">{p.channel}</td><td className="p-3 font-mono text-xs">{p.ref}</td><td className="p-3 font-semibold tabular-nums">{mwk(p.amount)}</td><td className="p-3"><PayStatus s={p.status} /></td>
+              <td className="p-3">{p.channel}</td><td className="p-3 text-xs">{p.ref}</td><td className="p-3 font-semibold tabular-nums">{mwk(p.amount)}</td><td className="p-3"><PayStatus s={p.status} /></td>
             </tr>))}
         </DataTable>
         {rows.length > 30 && <p className="text-sm text-muted-foreground">Showing the latest 30 of {rows.length}. The export has them all.</p>}

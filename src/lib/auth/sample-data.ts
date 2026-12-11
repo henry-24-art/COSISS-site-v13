@@ -108,22 +108,6 @@ export type SampleEvent = {
   id: string; title: string; summary: string; date: string; endTime: string; venue: string;
   capacity: number; priceMember: number | null; priceNonMember: number | null; membersOnly: boolean;
   deadline: string; status: EventStatus; mode: "register" | "apply";
+  description?: string; bannerId?: string | null; updatedAt?: string;
 };
-export const SEED_EVENTS: SampleEvent[] = [
-  { id: "e-1", title: "COSISS Hackathon 2027", summary: "48 hours, teams of up to four, mentors on call. Apply with your team and idea.", date: "2027-01-23T08:00", endTime: "2027-01-24T18:00", venue: "MUBAS Chichiri, Lab B14", capacity: 120, priceMember: 3000, priceNonMember: 5000, membersOnly: false, deadline: "2027-01-16", status: "published", mode: "apply" },
-  { id: "e-2", title: "Intro to Git and GitHub workshop", summary: "Bring a laptop. Branches, pull requests and your first open-source contribution.", date: "2026-12-18T14:00", endTime: "2026-12-18T17:00", venue: "MUBAS Chichiri, Lab A02", capacity: 40, priceMember: null, priceNonMember: null, membersOnly: true, deadline: "2026-12-17", status: "published", mode: "register" },
-  { id: "e-3", title: "Alumni career evening", summary: "Alumni working in software, data and fintech share how they got their first jobs.", date: "2027-02-06T17:30", endTime: "2027-02-06T20:00", venue: "MUBAS Chichiri, Main Hall", capacity: 150, priceMember: null, priceNonMember: 1500, membersOnly: false, deadline: "2027-02-05", status: "published", mode: "register" },
-  { id: "e-4", title: "Python for data bootcamp", summary: "A Saturday of pandas, notebooks and real Malawian open data.", date: "2026-11-14T09:00", endTime: "2026-11-14T16:00", venue: "MUBAS Chichiri, Lab B14", capacity: 60, priceMember: 1000, priceNonMember: 2500, membersOnly: false, deadline: "2026-11-12", status: "past", mode: "register" },
-  { id: "e-5", title: "AI and ethics seminar", summary: "Draft: speakers still to confirm.", date: "2027-03-12T15:00", endTime: "2027-03-12T17:00", venue: "To be confirmed", capacity: 80, priceMember: null, priceNonMember: null, membersOnly: false, deadline: "2027-03-10", status: "draft", mode: "register" },
-];
 
-export const ANNOUNCEMENTS = [
-  { id: "a-1", title: "Membership 2026/27 is open", body: "Pay your invoice from the dashboard to unlock member pricing and members-only events.", date: "2026-10-01" },
-  { id: "a-2", title: "Hackathon applications are open", body: "Form a team of up to four and apply before 16 January. Members pay MWK 3,000.", date: "2026-12-02" },
-  { id: "a-3", title: "Git workshop moved to Lab A02", body: "Same date and time, bigger room. Members only.", date: "2026-12-08" },
-];
-
-export const SPOTLIGHTS = [
-  { id: "s-1", name: "Mphatso Kamanga", title: "Winner, Innovation Award 2026", note: "Built the bus-tracking app now used on the Chichiri shuttle." },
-  { id: "s-2", name: "Esther Jere", title: "New mentor", note: "Data analyst at a Blantyre fintech, taking two mentees this term." },
-];

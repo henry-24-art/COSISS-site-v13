@@ -33,7 +33,8 @@ Each event has tabs:
 - **Overview**: places taken, paid and checked in.
 - **Edit**: the same form.
 - **Bookings**: who booked or applied. The Treasurer records ticket payments here.
-- **Check-in**: tick people off at the door (their ticket has a QR code).
+- **Check-in**: how many ticket holders have arrived, and who. Marking people as arrived at the door (by scanning
+  the QR code on their ticket) is not built yet.
 
 ## Calendar dates (Events director)
 

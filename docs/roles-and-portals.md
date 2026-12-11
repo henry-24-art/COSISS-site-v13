@@ -49,7 +49,8 @@ due count as members for locked features.
   ticket is issued.
 - Events set to "apply": people apply instead of booking, and their applications show under the event's **Bookings** tab.
 - Members and non-members can have different prices. A full event refuses new bookings.
-- At the door, the **Check-in** tab of the event marks people as arrived.
+- The event's **Check-in** tab shows who has arrived. Marking arrivals at the door (scanning the ticket's QR code)
+  is not built yet.
 
 ## Staff portals (`/admin`)
 

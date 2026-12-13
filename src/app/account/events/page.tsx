@@ -7,7 +7,7 @@ import { day, mwk, toDate } from "../../../lib/format";
 import { EmptyState, PageHeader, Pill, btn } from "../../../components/dash/ui";
 import { Notice } from "../../../components/portal/notice";
 import { bookEventAction } from "../actions";
-
+import "../../../components/events/events-brand.css";
 type SP = Promise<{ [k: string]: string | string[] | undefined }>;
 
 /** Events the executive has published, with the right price for me (EVT-03, REN-04): member price when active,
@@ -22,7 +22,7 @@ export default async function EventsPage({ searchParams }: { searchParams: SP })
   const events = upcomingEvents(now);
 
   return (
-    <div className="space-y-10">
+    <div className="events-brand space-y-10">
       {sp.error === "locked" && <Notice tone="lock" title="This event is for members" action={<Link href="/account/invoices?unlock=events" className={btn.gold}>See my invoice</Link>}>Once your membership is paid you can book it straight away.</Notice>}
       {sp.error === "closed" && <Notice tone="warning" title="Registration for that event is closed or full." />}
       {sp.error === "verify-email" && <Notice tone="warning" title="Verify your email before booking">Use the link we emailed you, or send a new one from your dashboard.</Notice>}

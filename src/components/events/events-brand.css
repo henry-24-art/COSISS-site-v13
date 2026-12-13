@@ -1,0 +1,38 @@
+/* Events sector: CoSISS brand colours (Brand Colour Guide).
+   Applies only inside an element with the class "events-brand",
+   so nothing outside the events pages changes.
+   Only brand colours are used; greys are Deep Navy / Mist at reduced opacity. */
+
+.events-brand {
+  --primary: #1F398D;             /* Main Navy */
+  --primary-foreground: #F2F5FF;  /* Mist */
+  --accent: #A8E200;              /* Lime: fills for buttons and key actions */
+  --accent-foreground: #162842;   /* Deep Navy text on lime */
+  --foreground: #162842;          /* Deep Navy */
+  --muted-foreground: rgb(22 40 66 / 0.72);
+  --border: rgb(22 40 66 / 0.16);
+  --surface: #F2F5FF;             /* Mist */
+  --ring: #176CFB;                /* Bright Blue */
+  color: var(--foreground);
+}
+
+.dark .events-brand {
+  --foreground: #F2F5FF;
+  --primary: #176CFB;
+  --primary-foreground: #F2F5FF;
+  --card: color-mix(in srgb, #1F398D 55%, #162842);
+  --surface: color-mix(in srgb, #1F398D 30%, #162842);
+  --muted-foreground: rgb(242 245 255 / 0.72);
+  --border: rgb(242 245 255 / 0.18);
+  --ring: #A8E200;
+}
+
+/* Hover states: the shared buttons hard-code gold and old blue,
+   so brand versions are set here, for events pages only. */
+.events-brand :is(a, button).bg-accent:hover {
+  background-color: color-mix(in srgb, #A8E200 82%, #162842);
+}
+
+.events-brand :is(a, button).bg-primary:hover {
+  background-color: #176CFB;
+}

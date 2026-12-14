@@ -32,7 +32,7 @@ async function Detail({ params, searchParams }: Props) {
   const bookings = bookingsForEvent(e.id).slice().sort((a, b) => b.bookedOn.localeCompare(a.bookedOn));
   const confirmed = bookings.filter((b) => b.status === "confirmed");
   const banner = mediaById(e.bannerId);
-  const canRecord = admin.permissions.includes("payments.record");
+  const canRecord = admin.permissions.includes("tickets.record");
   return (
     <div className="space-y-8">
       {sp.done === "published" && <Notice tone="success" title="Published. It is on the website, the calendar and the member portal." />}

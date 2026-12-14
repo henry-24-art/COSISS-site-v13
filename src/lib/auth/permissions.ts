@@ -8,7 +8,7 @@ export type RoleId = (typeof ROLES)[number];
 export const PERMISSIONS = [
   "admin.access", "members.view", "members.export", "audit.view", "finance.view",
   "events.manage", "calendar.manage", "news.manage", "media.manage", "content.edit",
-  "analytics.view", "settings.manage", "users.manage", "invoices.void", "payments.record",
+  "analytics.view", "settings.manage", "users.manage", "invoices.void", "payments.record", "tickets.record",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -18,6 +18,7 @@ export const PERMISSION_LABEL: Record<Permission, string> = {
   "events.manage": "Create and publish events, see bookings", "calendar.manage": "Publish calendar dates",
   "news.manage": "Post news and announcements", "media.manage": "Upload pictures and run the gallery", "content.edit": "Edit website pages and theme",
   "analytics.view": "See analytics", "settings.manage": "Change site settings", "users.manage": "Manage users and roles", "invoices.void": "Void invoices", "payments.record": "Record cash and bank payments",
+  "tickets.record": "Record event ticket payments only",
 };
 
 export const ROLE_LABEL: Record<RoleId, string> = {
@@ -27,10 +28,10 @@ export const ROLE_LABEL: Record<RoleId, string> = {
 
 export const ROLE_PERMISSIONS: Record<RoleId, readonly Permission[]> = {
   super_admin: PERMISSIONS, // always has every permission (ACL-05)
-  admin: ["admin.access", "members.view", "members.export", "audit.view", "events.manage", "calendar.manage", "news.manage", "media.manage", "content.edit", "analytics.view", "settings.manage", "users.manage", "invoices.void"],
-  executive: ["admin.access", "events.manage", "calendar.manage", "news.manage", "media.manage", "analytics.view"],
+  admin: ["admin.access", "members.view", "members.export", "audit.view", "calendar.manage", "news.manage", "media.manage", "content.edit", "analytics.view", "settings.manage", "users.manage", "invoices.void"],
+  executive: ["admin.access", "calendar.manage", "news.manage", "media.manage", "analytics.view"],
   // Chooses the dates: events and the calendar. Published dates show on the website and in the member portal.
-  events_director: ["admin.access", "events.manage", "calendar.manage"],
+  events_director: ["admin.access", "events.manage", "calendar.manage", "tickets.record"],
   // Announcements, news and pictures.
   publicity_secretary: ["admin.access", "news.manage", "media.manage"],
   treasurer: ["admin.access", "finance.view", "members.view", "analytics.view", "invoices.void", "payments.record"],

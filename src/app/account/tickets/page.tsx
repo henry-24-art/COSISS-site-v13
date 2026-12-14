@@ -6,7 +6,7 @@ import { Notice } from "../../../components/portal/notice";
 import { QrCode } from "../../../components/portal/qr-code";
 import { localNow } from "../../../lib/content/store";
 import Link from "next/link";
-
+import "../../../components/events/events-brand.css";
 type SP = Promise<{ [k: string]: string | string[] | undefined }>;
 
 /** My tickets (EVT-09, TKT-01): each confirmed ticket with its QR code, plus applications and past events. */
@@ -19,7 +19,7 @@ export default async function TicketsPage({ searchParams }: { searchParams: SP }
   const past = list.filter(({ e }) => e.endTime < now || e.status === "past");
 
   return (
-    <div className="space-y-6">
+    <div className="events-brand space-y-6">
       {sp.done === "booked" && <Notice tone="success" title="You're booked. Your ticket is below.">Show the code at the door.</Notice>}
       {sp.done === "reserved" && <Notice tone="success" title="Your place is reserved.">Pay the Treasurer the ticket price and your code appears here once they record it.</Notice>}
       {sp.done === "applied" && <Notice tone="success" title="Application sent.">The organisers will review it. If you are accepted you get a ticket, or a link to pay for one.</Notice>}

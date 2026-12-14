@@ -4,7 +4,7 @@ import { db, eventStats } from "../../../lib/data/db";
 import { day, mwk, pct } from "../../../lib/format";
 import { DataTable, EmptyState, PageHeader, Pill, btn } from "../../../components/dash/ui";
 import { Notice } from "../../../components/portal/notice";
-
+import "../../../components/events/events-brand.css";
 const STATUS = { published: <Pill tone="green">Published</Pill>, draft: <Pill>Draft</Pill>, cancelled: <Pill tone="red">Cancelled</Pill>, past: <Pill tone="blue">Finished</Pill> };
 
 /** Events list (EVT-07, EVT-11): bookings against capacity, income and check-ins at a glance. */
@@ -13,7 +13,7 @@ export default async function EventsAdmin({ searchParams }: { searchParams: Prom
   await requireAdmin("/admin/events", "events.manage");
   const events = [...db.events].sort((a, b) => b.date.localeCompare(a.date));
   return (
-    <div className="space-y-6">
+    <div className="events-brand space-y-6">
       {sp.done === "published" && <Notice tone="success" title="Event published." />}
       {sp.done === "draft" && <Notice tone="info" title="Saved as a draft. Only staff can see it." />}
       {sp.done === "deleted" && <Notice tone="info" title="Event deleted." />}

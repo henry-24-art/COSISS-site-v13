@@ -38,7 +38,7 @@ export async function recordPaymentAction(number: string, formData: FormData) {
 
 /** A paid event place reserved from the portal is confirmed when the Treasurer records the money (EVT-04). */
 export async function recordTicketPaymentAction(bookingId: string, formData: FormData) {
-  const admin = await requireAdmin("/admin/events", "payments.record");
+const admin = await requireAdmin("/admin/events", "tickets.record");
   const b = db.bookings.find((x) => x.id === bookingId);
   if (!b || b.status !== "awaiting_payment") redirect(`/admin/events/${b?.eventId ?? ""}`);
   const channel: Channel = formData.get("channel") === "Bank" ? "Bank" : "Cash";

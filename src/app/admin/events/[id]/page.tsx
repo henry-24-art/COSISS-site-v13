@@ -11,7 +11,7 @@ import { Notice } from "../../../../components/portal/notice";
 import { EventForm } from "../../../../components/admin/content-forms";
 import { deleteEventAction, eventStatusAction, saveEventAction } from "../../content-actions";
 import { recordTicketPaymentAction } from "../../actions";
-
+import "../../../../components/events/events-brand.css";
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; done?: string; error?: string }> };
 export default function EventDetail(props: Props) {
   return <Suspense fallback={<PageSkeleton />}><Detail {...props} /></Suspense>;
@@ -34,7 +34,7 @@ async function Detail({ params, searchParams }: Props) {
   const banner = mediaById(e.bannerId);
   const canRecord = admin.permissions.includes("payments.record");
   return (
-    <div className="space-y-8">
+    <div className="events-brand space-y-8">
       {sp.done === "published" && <Notice tone="success" title="Published. It is on the website, the calendar and the member portal." />}
       {sp.done === "draft" && <Notice tone="info" title="Moved back to draft. Only staff can see it." />}
       {sp.done === "cancelled" && <Notice tone="warning" title="Event cancelled. Its tickets are no longer valid." />}

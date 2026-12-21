@@ -82,6 +82,11 @@ up, and keeps a 1600 px and a 640 px version.
 From the library you can change the description, caption and gallery setting. An image can't be deleted while a
 news article or event uses it as a cover or banner, or while it's in the gallery; the page says where it's used.
 
+## The website itself (Admin, Super admin)
+
+**Staff portal > Website builder.** The words, pictures, pages, menu and colours around all of the above: see
+[website-builder.md](website-builder.md).
+
 ## Where things appear
 
 | Content | Website | Member portal |

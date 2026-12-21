@@ -15,7 +15,8 @@ import type { Announcement, CalendarDay, MediaItem, NewsPost } from "./types";
  *  Redis on Vercel). Images go to Vercel Blob when a Blob store is connected, otherwise to CONTENT_DIR/media.
  *  It starts empty: nothing appears on the site or in the portal until an admin publishes it. */
 
-type Content = { news: NewsPost[]; announcements: Announcement[]; events: EventRecord[]; dates: CalendarDay[]; media: MediaItem[] };
+/** `site` is the website builder's state (lib/site/store.ts): kept here so it saves and syncs with the rest of the content. */
+type Content = { news: NewsPost[]; announcements: Announcement[]; events: EventRecord[]; dates: CalendarDay[]; media: MediaItem[]; site?: unknown };
 
 export const MEDIA_DIR = join(DATA_DIR, "media");
 /** Connecting a Blob store in Vercel sets BLOB_STORE_ID (sign-in is automatic there); elsewhere a read-write token works. */
@@ -24,7 +25,7 @@ export const BLOB = !!(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STO
 const g = globalThis as unknown as { __cosissContent?: Content };
 
 const normalise = (raw: Partial<Content> | null): Content => ({
-  news: raw?.news ?? [], announcements: raw?.announcements ?? [], events: raw?.events ?? [], dates: raw?.dates ?? [], media: raw?.media ?? [],
+  news: raw?.news ?? [], announcements: raw?.announcements ?? [], events: raw?.events ?? [], dates: raw?.dates ?? [], media: raw?.media ?? [], site: raw?.site,
 });
 
 export function content(): Content {
@@ -117,6 +118,7 @@ export function mediaUsage(id: string) {
   return [
     ...c.news.filter((p) => p.coverId === id).map((p) => `News: ${p.title}`),
     ...c.events.filter((e) => e.bannerId === id).map((e) => `Event: ${e.title}`),
+    ...(c.site && JSON.stringify(c.site).includes(`"media":"${id}"`) ? ["Website builder: a page picture (live, draft or a saved version)"] : []),
   ];
 }
 

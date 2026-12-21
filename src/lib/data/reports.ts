@@ -6,7 +6,7 @@ import { MEMBERSHIP_YEAR, db, type Payment } from "./db";
 
 export const STATE_ORDER: MembershipState[] = ["active", "renewal_due", "grace", "lapsed", "pending", "alumni", "none"];
 export const STATE_LABEL: Record<MembershipState, string> = { active: "Active", renewal_due: "Renewal due", grace: "In grace", lapsed: "Lapsed", pending: "Pending payment", alumni: "Alumni", none: "Not a member" };
-export const STATE_COLOR: Record<MembershipState, string> = { active: "#1f8a5b", renewal_due: "#d6aa28", grace: "#e08a1e", lapsed: "#c2412d", pending: "#b88a14", alumni: "#315caa", none: "#9aa0aa" };
+export const STATE_COLOR: Record<MembershipState, string> = { active: "#1f8a5b", renewal_due: "#a8e200", grace: "#e08a1e", lapsed: "#c2412d", pending: "#b88a14", alumni: "#1f398d", none: "#9aa0aa" };
 
 /** People on the register: everyone except staff-only accounts that never joined. */
 export const register = () => db.users.filter((u) => u.membership.state !== "none" || u.roles.includes("registered"));

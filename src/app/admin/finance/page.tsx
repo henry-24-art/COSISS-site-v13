@@ -51,7 +51,7 @@ async function Finance({ searchParams }: { searchParams: SP }) {
 
       <div className="grid gap-5 xl:grid-cols-3">
         <Panel title="Income by source"><BarList label="Income by source" items={s.bySource} format={mwk} /></Panel>
-        <Panel title="Income by channel"><BarList label="Income by payment channel" items={s.byChannel.map((c) => ({ ...c, color: c.label === "Airtel Money" ? "#d1283a" : c.label === "TNM Mpamba" ? "#1f8a5b" : c.label === "Card" ? "#315caa" : "#8a6d1e" }))} format={mwk} /></Panel>
+        <Panel title="Income by channel"><BarList label="Income by payment channel" items={s.byChannel.map((c) => ({ ...c, color: c.label === "Airtel Money" ? "#d1283a" : c.label === "TNM Mpamba" ? "#1f8a5b" : c.label === "Card" ? "#1f398d" : "#8a6d1e" }))} format={mwk} /></Panel>
         <Panel title="Last 6 months"><ColumnChart caption="Money received per month" data={incomeByMonth()} format={mwk} height={150} /></Panel>
       </div>
 

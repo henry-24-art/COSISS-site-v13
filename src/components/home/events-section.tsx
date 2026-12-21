@@ -6,32 +6,34 @@ import { Flock } from "../motion/flock";
 import { SectionHeading } from "../shared/section-heading";
 import { publishedContent } from "../../lib/content/public";
 import { day, mwk, toDate } from "../../lib/format";
+import type { SiteView } from "../../lib/site/public";
 
 const when = (iso: string) => toDate(iso).toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Blantyre" });
 
-/** Events: the next published event as a feature on the dark band, the three after it beside it.
+/** Events: the next published event as a feature on a navy-framed card, the three after it beside it.
  *  Everything comes from the admin console; with nothing published, the section says so plainly. */
-export async function EventsSection() {
+export async function EventsSection({ site }: { site: SiteView }) {
+  const t = site.doc.events;
   const { upcoming } = await publishedContent();
   const [featured, ...rest] = upcoming;
   return (
-    <section id="events" className="bg-surface py-24 lg:py-36">
+    <section id="events" data-builder="events" className="bg-surface py-24 lg:py-36">
       <Backdrop kind="calendar" />
       <div className="relative mx-auto max-w-7xl px-5 lg:px-10">
-        <SectionHeading index="04" tag="Compete" title="What is on" em="next." intro="Workshops, talks and the hackathon, as the executive confirms them." />
+        <SectionHeading title={t.title} em={t.em} intro={t.intro} />
         {!featured ? (
           <div className="mt-16 flex flex-col items-start gap-6 border-t border-foreground pt-8 sm:flex-row sm:items-end sm:justify-between">
-            <p className="display max-w-xl text-[clamp(1.8rem,3.4vw,2.8rem)] leading-tight">The next events are being planned.</p>
+            <p className="display max-w-xl text-[clamp(1.8rem,3.4vw,2.8rem)] leading-tight">{t.empty}</p>
             <Button asChild size="lg" variant="outline" className="cosiss-btn-motion rounded-none"><Link href="/calendar">See the calendar</Link></Button>
           </div>
         ) : (
           <div className="mt-16 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-            <Flock as="article" className="on-dark grain relative flex flex-col overflow-hidden bg-band p-8 lg:p-12">
+            <Flock as="article" className="relative flex flex-col overflow-hidden border-2 border-primary bg-[#f2f5ff] p-8 lg:p-12">
               <p className="text-sm font-bold text-accent">{when(featured.date)}</p>
-              <h3 className="display mt-6 max-w-lg text-[clamp(2.2rem,4.4vw,3.8rem)]">{featured.title}</h3>
-              <p className="mt-4 flex items-center gap-1.5 text-sm text-band-muted"><MapPin className="size-4 shrink-0" aria-hidden="true" />{featured.venue}</p>
-              <p className="mt-6 max-w-md text-band-muted">{featured.summary}</p>
-              <p className="mt-5 text-sm text-band-muted">
+              <h3 className="display mt-6 max-w-lg text-[clamp(2.2rem,4.4vw,3.8rem)] text-primary">{featured.title}</h3>
+              <p className="mt-4 flex items-center gap-1.5 text-sm text-muted-foreground"><MapPin className="size-4 shrink-0" aria-hidden="true" />{featured.venue}</p>
+              <p className="mt-6 max-w-md text-muted-foreground">{featured.summary}</p>
+              <p className="mt-5 text-sm text-muted-foreground">
                 {featured.priceMember || featured.priceNonMember ? `Members ${featured.priceMember ? mwk(featured.priceMember) : "free"}, others ${featured.priceNonMember ? mwk(featured.priceNonMember) : "free"}.` : "Free to attend."} Register by {day(featured.deadline)}.
               </p>
               <Button asChild size="lg" variant="gold" className="cosiss-btn-motion mt-10 w-fit">

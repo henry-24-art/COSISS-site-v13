@@ -17,7 +17,7 @@ export function startNeuralNetwork(canvas: HTMLCanvasElement, opts: NeuralOption
   let nodes: N[] = [];
   let signals: Signal[] = [];
   const pointer = { x: -9999, y: -9999 };
-  let colors = { primary: "#25468c", accent: "#d4a62a" };
+  let colors = { primary: "#25468c", accent: "#a8e200" };
 
   const readColors = () => {
     const s = getComputedStyle(canvas);

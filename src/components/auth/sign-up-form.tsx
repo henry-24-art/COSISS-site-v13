@@ -120,7 +120,7 @@ export function SignUpForm({ kind }: { kind: "student" | "associate" }) {
             <FormItem className="asm" style={asm(0, 40, 0, 0.44)}>
               <label className="flex items-start gap-3 text-sm">
                 <input type="checkbox" checked={f.value} onChange={(e) => f.onChange(e.target.checked)} onBlur={f.onBlur} name={f.name}
-                  className="mt-0.5 size-5 shrink-0 accent-[#d6aa28]" />
+                  className="mt-0.5 size-5 shrink-0 accent-[#a8e200]" />
                 <span>I agree that COSISS keeps my details to run my membership, as set out in the society&apos;s privacy notice.</span>
               </label>
               <FormMessage />

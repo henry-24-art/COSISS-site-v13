@@ -163,8 +163,8 @@ export function Pill({ children, tone = "slate" }: { children: React.ReactNode; 
 }
 
 export const btn = {
-  gold: "inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-accent px-4 text-sm font-bold text-accent-foreground transition-colors hover:bg-[#c3961f] disabled:cursor-not-allowed disabled:opacity-50",
-  dark: "inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-bold text-primary-foreground transition-colors hover:bg-[#284d91] disabled:cursor-not-allowed disabled:opacity-50",
+  gold: "inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-accent px-4 text-sm font-bold text-accent-foreground transition-colors hover:bg-[#8fc400] disabled:cursor-not-allowed disabled:opacity-50",
+  dark: "inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-bold text-primary-foreground transition-colors hover:bg-[#162842] disabled:cursor-not-allowed disabled:opacity-50",
   outline: "inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md border border-foreground/25 bg-background px-4 text-sm font-bold transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-50",
   danger: "inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-destructive px-4 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50",
 };

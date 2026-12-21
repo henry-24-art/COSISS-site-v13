@@ -38,7 +38,7 @@ export const ICONS = ["BookOpen", "Briefcase", "Lightbulb", "Trophy", "Users", "
 
 export const THEMES = {
   // sheen: the light sweeping across emphasised words, [edge, middle, peak], on light pages and on dark bands.
-  classic: { label: "CoSISS", note: "Navy and lime, from the brand colour guide", primary: "#1f398d", accent: "#a8e200", accentInk: "#4e7a00", band: "#162842", darkPrimary: "#8eafe8", sheen: ["#1f398d", "#3a6fd0", "#7fb0ff"], sheenDark: ["#8eafe8", "#cfe0ff", "#ffffff"] },
+  classic: { label: "CoSISS", note: "Navy and lime, from the brand colour guide", primary: "#1f398d", accent: "#a8e200", accentInk: "#4e7a00", band: "#162842", darkPrimary: "#8eafe8", sheen: ["#1f398d", "#2c4ba8", "#4f74d4"], sheenDark: ["#8eafe8", "#cfe0ff", "#ffffff"] },
   gold: { label: "Blue and gold", note: "The colours before the recolour", primary: "#315caa", accent: "#d4a62a", accentInk: "#8a6a10", band: "#20232a", darkPrimary: "#8eafe8", sheen: ["#25468c", "#3a6fd0", "#7fb0ff"], sheenDark: ["#8eafe8", "#cfe0ff", "#ffffff"] },
   signal: { label: "Signal", note: "Black and signal yellow", primary: "#17191f", accent: "#f5c400", accentInk: "#8a6d00", band: "#111214", darkPrimary: "#f5c400", sheen: ["#17191f", "#3a3d45", "#a88600"], sheenDark: ["#f5c400", "#ffe27a", "#ffffff"] },
   forest: { label: "Forest", note: "Deep green with amber", primary: "#1f6b4f", accent: "#e0a526", accentInk: "#8a5f00", band: "#13231c", darkPrimary: "#7fd1ad", sheen: ["#154a37", "#1f6b4f", "#4fb38a"], sheenDark: ["#7fd1ad", "#c8f0dc", "#ffffff"] },

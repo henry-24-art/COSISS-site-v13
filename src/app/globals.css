@@ -404,7 +404,7 @@ body { font-family: var(--font-sans); font-weight: 400; line-height: 1.6; font-o
 /* Emphasised words: a blue gradient with a slow light sweep (no underline). */
 .display em, .display strong {
   font-style: normal; font-weight: 700; color: var(--primary);
-  background: var(--sheen, linear-gradient(100deg, #25468c 0%, #3f74d6 40%, #6fa2f5 52%, #3f74d6 64%, #25468c 100%)) 0 0 / 240% 100%;
+  background: var(--sheen, linear-gradient(100deg, #1f398d 0%, #2c4ba8 38%, #4f74d4 50%, #2c4ba8 62%, #1f398d 100%)) 0 0 / 240% 100%;
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   animation: cosiss-sheen 7s ease-in-out infinite;
 }
@@ -417,7 +417,7 @@ body { font-family: var(--font-sans); font-weight: 400; line-height: 1.6; font-o
 /* Hero emphasis: blue light sweeping across the letters, and a blinking terminal caret at the end. */
 .hero-title em {
   font-style: normal; color: var(--primary); padding-right: .06em;
-  background: var(--sheen, linear-gradient(100deg, #25468c 0%, #3a6fd0 38%, #7fb0ff 50%, #3a6fd0 62%, #25468c 100%)) 0 0 / 240% 100%;
+  background: var(--sheen, linear-gradient(100deg, #1f398d 0%, #2c4ba8 38%, #4f74d4 50%, #2c4ba8 62%, #1f398d 100%)) 0 0 / 240% 100%;
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   animation: cosiss-sheen 6s ease-in-out infinite;
 }
@@ -440,15 +440,15 @@ body { font-family: var(--font-sans); font-weight: 400; line-height: 1.6; font-o
   --wave-w: 1440px;
 }
 #about { --wave-color: var(--surface); }
-#principle { --wave-color: var(--band); }
+#principle { --wave-color: var(--background); }
 #activities { --wave-color: var(--background); }
 #events { --wave-color: var(--surface); }
 #news { --wave-color: var(--background); }
-#recognition { --wave-color: var(--band); }
+#recognition { --wave-color: var(--surface); }
 #partners { --wave-color: var(--background); }
 #connect { --wave-color: var(--surface); }
-#join { --wave-color: var(--band); }
-.site-footer { --wave-color: #14161b; position: relative; isolation: isolate; }
+#join { --wave-color: var(--surface); }
+.site-footer { --wave-color: #f2f5ff; position: relative; isolation: isolate; }
 
 main#main > section:not(:first-child),
 main#main > section:first-child { position: relative; isolation: isolate; }
@@ -514,17 +514,17 @@ main#main > section:not(:first-child)::before, .site-footer::before {
 /* shell and SQL, set large and faint */
 .bd-code { overflow: hidden; }
 .bd-code-text { font-family: var(--font-mono); font-size: clamp(.95rem, 1.5vw, 1.35rem); line-height: 2.1; color: var(--foreground); opacity: .075; white-space: nowrap; padding: 3rem 1.5rem; }
-/* dark sections: a lit grid, and a slow aurora */
+/* statement and join sections (white since the recolour): a faint navy grid, and a slow navy and lime aurora */
 .bd-grid {
-  background-image: linear-gradient(rgb(255 255 255 / .06) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .06) 1px, transparent 1px);
+  background-image: linear-gradient(rgb(31 57 141 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(31 57 141 / .07) 1px, transparent 1px);
   background-size: 64px 64px;
   -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 20%, transparent 75%); mask-image: radial-gradient(ellipse at 50% 50%, #000 20%, transparent 75%);
 }
 .bd-aurora {
   background-image:
-    radial-gradient(ellipse 55% 45% at 18% 30%, rgb(49 92 170 / .55), transparent 70%),
-    radial-gradient(ellipse 45% 40% at 82% 70%, rgb(214 170 40 / .30), transparent 70%),
-    radial-gradient(ellipse 40% 35% at 60% 20%, rgb(142 175 232 / .20), transparent 70%);
+    radial-gradient(ellipse 55% 45% at 18% 30%, rgb(31 57 141 / .10), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 82% 70%, rgb(168 226 0 / .16), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 60% 20%, rgb(142 175 232 / .12), transparent 70%);
   animation: aurora 18s ease-in-out infinite alternate;
 }
 @keyframes aurora { from { filter: hue-rotate(0deg); transform: scale(1); } to { filter: hue-rotate(-18deg); transform: scale(1.12) translateX(2%); } }
@@ -702,3 +702,6 @@ main#main > section:first-child { min-height: calc(100svh - 76px); }
 
 /* Lime text on light surfaces reads in the darker brand green; on dark bands it stays lime. */
 .text-accent:not(.on-dark, .on-dark *) { color: var(--accent-ink, var(--accent)); }
+
+/* Section headings (brand recolour): the lead words in brand green, the emphasised words in navy. */
+.heading-lead { color: var(--accent-ink, var(--primary)); }

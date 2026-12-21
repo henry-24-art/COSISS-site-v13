@@ -11,7 +11,7 @@ and type. Nothing reaches visitors until you press **Publish**.
 | Part | What it does |
 | --- | --- |
 | Left: **Pages** | The site's pages in menu order. Drag a page to move it in the menu. The ☰ button puts a page in or out of the main menu; the eye switches the page on or off. Click a page to see its sections, and a section to edit it. |
-| Left: **Theme** | Colour themes for the whole public site: CoSISS (navy and lime from the brand colour guide, the default), Blue and gold (the colours before the recolour), Signal, Forest, Ember. |
+| Left: **Theme** | Colour themes for the whole public site: CoSISS (navy and lime from the brand colour guide, white sections, headings in green and navy; the default), Blue and gold (the colours before the recolour), Signal, Forest, Ember. |
 | Left: **Versions** | What is live, every earlier publish, and the original design. **Load into draft** brings one back for you to check and publish. **Discard draft changes** goes back to what is live. |
 | Middle | The site, built from your draft, at computer, tablet or phone width. Click any section in it to edit that section. The menu inside works, so you can move between pages. |
 | Right | The selected section's words, buttons, pictures and lists, or the selected page's settings (name in the menu, on or off, in the menu or not). |

@@ -53,7 +53,7 @@ export function WordHighlightBand({ eyebrow, sentence }: { eyebrow: string; sent
       ref={ref}
       aria-label="Society principle"
       data-moment="word-highlight"
-      id="principle" data-builder="principle" className="on-dark bg-band py-28 lg:py-44"
+      id="principle" data-builder="principle" className="bg-background py-28 lg:py-44"
     >
       <Backdrop kind="grid" />
       <Backdrop kind="aurora" />
@@ -69,8 +69,8 @@ export function WordHighlightBand({ eyebrow, sentence }: { eyebrow: string; sent
                   on
                     ? w.strong
                       ? "text-accent"
-                      : "text-white"
-                    : "text-white/25"
+                      : "text-primary"
+                    : "text-primary/20"
                 }`}
               >
                 {w.text}

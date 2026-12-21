@@ -10,7 +10,7 @@ import type { SiteView } from "../../lib/site/public";
 
 const when = (iso: string) => toDate(iso).toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Blantyre" });
 
-/** Events: the next published event as a feature on the dark band, the three after it beside it.
+/** Events: the next published event as a feature on a navy-framed card, the three after it beside it.
  *  Everything comes from the admin console; with nothing published, the section says so plainly. */
 export async function EventsSection({ site }: { site: SiteView }) {
   const t = site.doc.events;
@@ -28,12 +28,12 @@ export async function EventsSection({ site }: { site: SiteView }) {
           </div>
         ) : (
           <div className="mt-16 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-            <Flock as="article" className="on-dark grain relative flex flex-col overflow-hidden bg-band p-8 lg:p-12">
+            <Flock as="article" className="relative flex flex-col overflow-hidden border-2 border-primary bg-[#f2f5ff] p-8 lg:p-12">
               <p className="text-sm font-bold text-accent">{when(featured.date)}</p>
-              <h3 className="display mt-6 max-w-lg text-[clamp(2.2rem,4.4vw,3.8rem)]">{featured.title}</h3>
-              <p className="mt-4 flex items-center gap-1.5 text-sm text-band-muted"><MapPin className="size-4 shrink-0" aria-hidden="true" />{featured.venue}</p>
-              <p className="mt-6 max-w-md text-band-muted">{featured.summary}</p>
-              <p className="mt-5 text-sm text-band-muted">
+              <h3 className="display mt-6 max-w-lg text-[clamp(2.2rem,4.4vw,3.8rem)] text-primary">{featured.title}</h3>
+              <p className="mt-4 flex items-center gap-1.5 text-sm text-muted-foreground"><MapPin className="size-4 shrink-0" aria-hidden="true" />{featured.venue}</p>
+              <p className="mt-6 max-w-md text-muted-foreground">{featured.summary}</p>
+              <p className="mt-5 text-sm text-muted-foreground">
                 {featured.priceMember || featured.priceNonMember ? `Members ${featured.priceMember ? mwk(featured.priceMember) : "free"}, others ${featured.priceNonMember ? mwk(featured.priceNonMember) : "free"}.` : "Free to attend."} Register by {day(featured.deadline)}.
               </p>
               <Button asChild size="lg" variant="gold" className="cosiss-btn-motion mt-10 w-fit">

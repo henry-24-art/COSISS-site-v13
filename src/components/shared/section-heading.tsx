@@ -20,7 +20,7 @@ export function SectionHeading({
   return (
     <Reveal className={`${tone === "band" ? "on-dark" : ""} ${className}`}>
       <h2 className="display max-w-3xl text-[clamp(2.4rem,5.6vw,4.9rem)] text-balance">
-        {title}
+        <span className={tone === "band" ? "" : "heading-lead"}>{title}</span>
         {em && <> <em>{em}</em></>}
       </h2>
       {intro && <p className={`mt-6 max-w-xl text-lg leading-relaxed ${muted}`}>{intro}</p>}

@@ -9,10 +9,10 @@ import type { SiteView } from "../../lib/site/public";
 export function RecognitionSection({ site }: { site: SiteView }) {
   const r = site.doc.recognition;
   return (
-    <section id="recognition" data-builder="recognition" className="on-dark bg-band py-24 text-band-foreground lg:py-36">
+    <section id="recognition" data-builder="recognition" className="bg-surface py-24 lg:py-36">
       <Backdrop kind="circuit" />
       <div className="relative mx-auto max-w-7xl px-5 lg:px-10">
-        <SectionHeading tone="band" title={r.title} em={r.em} intro={r.intro} />
+        <SectionHeading title={r.title} em={r.em} intro={r.intro} />
         <ul className="mt-20 grid gap-14 sm:grid-cols-3 sm:gap-8">
           {r.people.map((m, i) => {
             const photo = sitePhoto(m.image, site.media, "(min-width: 640px) 30vw, 18rem");
@@ -24,14 +24,14 @@ export function RecognitionSection({ site }: { site: SiteView }) {
                       photo={photo}
                       aspect="aspect-[3/4]"
                       rounded="rounded-t-full"
-                      className="ring-1 ring-accent/70 ring-offset-8 ring-offset-navy transition-transform duration-700 ease-out group-hover:-translate-y-2"
+                      className="ring-2 ring-accent ring-offset-8 ring-offset-surface transition-transform duration-700 ease-out group-hover:-translate-y-2"
                     />
                   ) : (
-                    <div aria-hidden="true" className="aspect-[3/4] rounded-t-full bg-white/5 ring-1 ring-accent/70 ring-offset-8 ring-offset-navy" />
+                    <div aria-hidden="true" className="aspect-[3/4] rounded-t-full bg-primary/5 ring-2 ring-accent ring-offset-8 ring-offset-surface" />
                   )}
                 </div>
-                <h3 className="display mt-8 text-[2rem] leading-[1.05]">{m.name}</h3>
-                <p className="mt-2 text-lg text-band-muted">{m.award}</p>
+                <h3 className="display mt-8 text-[2rem] leading-[1.05] text-primary">{m.name}</h3>
+                <p className="mt-2 text-lg text-muted-foreground">{m.award}</p>
                 <p className="mt-2 text-base font-bold text-accent">{m.year}</p>
               </Flock>
             );

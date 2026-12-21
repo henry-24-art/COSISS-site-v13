@@ -1,24 +1,28 @@
 import Link from "next/link";
 import { LogoMark } from "../shared/logo-mark";
-import { NAV_LINKS } from "../../lib/nav-links";
+import { menuLinks } from "../../lib/site/schema";
+import { publishedSite, type SiteView } from "../../lib/site/public";
 
-/** Footer: mono-labelled columns on navy, hairline dividers, direct mailto action and credits link. */
-export function Footer() {
+/** Footer: columns on navy, hairline dividers. The tagline, contacts and social links come from the website builder. */
+export async function Footer({ site, base = "/home" }: { site?: SiteView; base?: string }) {
+  const s = site ?? (await publishedSite());
+  const f = s.doc.footer;
+  const socials = f.links.filter((l) => l.label);
   return (
-    <footer id="contact" className="site-footer on-dark bg-[#14161b] text-[#d5ddf0]">
+    <footer id="contact" data-builder="footer" className="site-footer on-dark bg-[#14161b] text-[#d5ddf0]">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 md:grid-cols-[1.6fr_1fr_1fr] lg:px-10">
         <div>
           <p className="flex items-center gap-3 font-sans text-lg font-extrabold tracking-[0.08em] text-white">
             <LogoMark /> COSISS
           </p>
           <p className="font-sans font-extrabold tracking-tight mt-6 max-w-md text-[1.7rem] leading-[1.15] text-white">
-            Computer Science and Information Systems Society, <strong>MUBAS.</strong>
+            {f.tagline} {f.strong && <strong>{f.strong}</strong>}
           </p>
         </div>
         <nav aria-label="Footer">
           <h3 className="text-base font-extrabold text-white">Explore</h3>
           <ul className="mt-5 space-y-3 text-base">
-            {NAV_LINKS.map((l) => (
+            {menuLinks(s.doc, base).map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className="draw-line pb-0.5 hover:text-white">{l.label}</Link>
               </li>
@@ -30,11 +34,17 @@ export function Footer() {
         <div>
           <h3 className="text-base font-extrabold text-white">Get in touch</h3>
           <ul className="mt-5 space-y-3 text-base">
-            <li>Chichiri, Blantyre, Malawi</li>
-            <li>[Contact email to be supplied]</li>
-            <li>LinkedIn: [link to be supplied]</li>
-            <li>Facebook: [link to be supplied]</li>
-            <li>TikTok: [link to be supplied]</li>
+            {f.address && <li>{f.address}</li>}
+            {f.email && <li>{f.email.includes("@") ? <a href={`mailto:${f.email}`} className="draw-line pb-0.5 hover:text-white">{f.email}</a> : f.email}</li>}
+            {socials.map((l, i) => (
+              <li key={i}>
+                {l.href ? (
+                  <a href={l.href} target="_blank" rel="noopener noreferrer" className="draw-line pb-0.5 hover:text-white">{l.label}</a>
+                ) : (
+                  <>{l.label}: [link to be supplied]</>
+                )}
+              </li>
+            ))}
           </ul>
         </div>
       </div>

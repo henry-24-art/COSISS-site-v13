@@ -8,8 +8,11 @@ import { LogoMark } from "../shared/logo-mark";
 import { usePage, pageFromHash } from "../motion/page-store";
 import { NAV_LINKS } from "../../lib/nav-links";
 
+type NavLink = { href: string; label: string };
+
 /** Fixed opaque navbar with a 1px bottom hairline and single primary action. */
-export function Navbar({ desktopAuth, mobileAuth }: { desktopAuth: React.ReactNode; mobileAuth: React.ReactNode }) {
+/** `links` come from the website builder (its page order and menu choices); `home` is where the logo goes. */
+export function Navbar({ desktopAuth, mobileAuth, links = NAV_LINKS, home = "/home" }: { desktopAuth: React.ReactNode; mobileAuth: React.ReactNode; links?: NavLink[]; home?: string }) {
   const page = usePage();
   const active = page === "activities" ? "about" : page;
   return (
@@ -22,12 +25,12 @@ export function Navbar({ desktopAuth, mobileAuth }: { desktopAuth: React.ReactNo
         Skip to content
       </a>
       <nav aria-label="Main" className="cosiss-nav mx-auto flex h-[76px] max-w-[1500px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
-        <Link href="/home" className="cosiss-brand flex shrink-0 items-center gap-2.5 font-sans text-base font-black uppercase tracking-[0.16em]">
+        <Link href={home} className="cosiss-brand flex shrink-0 items-center gap-2.5 font-sans text-base font-black uppercase tracking-[0.16em]">
           <LogoMark /> COSISS
         </Link>
 
         <ul className="cosiss-nav-links hidden items-center gap-1 rounded-full border border-foreground/10 bg-surface/75 p-1.5 xl:flex">
-          {NAV_LINKS.map((l) => (
+          {links.map((l) => (
             <li key={l.href}>
               <Link
                 href={l.href}
@@ -57,7 +60,7 @@ export function Navbar({ desktopAuth, mobileAuth }: { desktopAuth: React.ReactNo
                 <SheetTitle>Menu</SheetTitle>
               </SheetHeader>
               <ul className="flex flex-col px-4">
-                {NAV_LINKS.map((l) => (
+                {links.map((l) => (
                   <li key={l.href}>
                     <SheetClose asChild>
                       <Link href={l.href} className="block border-b py-4 font-sans text-3xl font-extrabold tracking-tight">

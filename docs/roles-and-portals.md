@@ -67,7 +67,7 @@ the last super admin can't be removed.
 | Publicity secretary | Publicity portal | announcements, news, pictures and the public gallery |
 | Treasurer | Treasurer | money: dashboard, invoices, donations, recording payments, exports |
 | Executive | Executive | everything the Events director and Publicity secretary do, plus analytics |
-| Admin | Admin | members, applications, events and content, analytics, roles, audit log |
+| Admin | Admin | members, applications, events and content, the website builder, analytics, roles, audit log |
 | Super admin | Admin | everything |
 
 Someone with more than one staff role sees a "Staff portal" with all their pages.
@@ -88,6 +88,7 @@ Someone with more than one staff role sees a "Staff portal" with all their pages
 | See analytics | | | ✓ | ✓ | ✓ | ✓ |
 | See the audit log | | | | | ✓ | ✓ |
 | Manage users and roles | | | | | ✓ | ✓ |
+| Edit the website in the builder | | | | | ✓ | ✓ |
 
 The source of truth is `src/lib/auth/permissions.ts`; **Admin > Roles and permissions** shows the same table live,
 with who holds each staff role. Each portal shows only the pages its roles allow, and the server refuses the rest
@@ -105,6 +106,7 @@ even if someone types the address.
 | Pictures and gallery | pictures |
 | Treasurer dashboard, Invoices, Donations | finance |
 | Analytics | analytics |
+| Website builder (`/builder`) | edit website pages and theme (Admin, Super admin) |
 | Roles and permissions | manage users and roles |
 | Audit log | audit log |
 

@@ -8,7 +8,8 @@ import { loadJson, registerSaver, scheduleSave } from "../data/persist";
 export type AuditAction =
   | "sign_in" | "sign_in_failed" | "sign_in_blocked" | "sign_in_banned" | "sign_out" | "sign_out_all" | "sign_up"
   | "password_reset_requested" | "password_recovered" | "email_verified" | "email_verification_sent" | "profile_updated" | "membership_applied" | "payment" | "event_booked"
-  | "invoice_voided" | "payment_recorded" | "ticket_payment_recorded" | "roles_changed" | "content_saved" | "content_deleted" | "media_uploaded" | "donation_started" | "donation_paid" | "donation_recorded" | "donation_cancelled" | "export_donations" | "export_members" | "export_payments" | "export_invoices" | "export_audit";
+  | "invoice_voided" | "payment_recorded" | "ticket_payment_recorded" | "roles_changed" | "content_saved" | "content_deleted" | "media_uploaded" | "donation_started" | "donation_paid" | "donation_recorded" | "donation_cancelled" | "export_donations" | "export_members" | "export_payments" | "export_invoices" | "export_audit"
+  | "site_published" | "site_draft_discarded" | "site_version_restored";
 
 /** Plain-language names for audit actions, shared by every screen that lists them. */
 export const ACTION_LABEL: Record<AuditAction, string> = {
@@ -19,6 +20,7 @@ export const ACTION_LABEL: Record<AuditAction, string> = {
   roles_changed: "Changed roles", content_saved: "Saved website content", content_deleted: "Deleted website content", media_uploaded: "Uploaded an image",
   donation_started: "Started a donation", donation_paid: "Donation paid online", donation_recorded: "Recorded a donation payment", donation_cancelled: "Cancelled a donation", export_donations: "Exported donations",
   export_members: "Exported members", export_payments: "Exported payments", export_invoices: "Exported invoices", export_audit: "Exported the audit log",
+  site_published: "Published the website", site_draft_discarded: "Discarded website draft changes", site_version_restored: "Loaded an earlier website version into the draft",
 };
 
 export type AuditEntry = {

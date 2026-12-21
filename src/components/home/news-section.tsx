@@ -8,17 +8,19 @@ import { SectionHeading } from "../shared/section-heading";
 import { publishedContent } from "../../lib/content/public";
 import { NEWS_CATEGORIES, mediaPhoto } from "../../lib/content/types";
 import { day } from "../../lib/format";
+import type { SiteView } from "../../lib/site/public";
 
 /** News as a printed dispatch: the latest article large with its cover, three more in a ruled column.
  *  With only one article, its text sits beside the cover. Articles come from the admin console. */
-export async function NewsSection() {
+export async function NewsSection({ site }: { site: SiteView }) {
+  const t = site.doc.news;
   const { news, notices, gallery } = await publishedContent();
   const [lead, ...rest] = news;
   return (
-    <section id="news" className="bg-background py-24 lg:py-36">
+    <section id="news" data-builder="news" className="bg-background py-24 lg:py-36">
       <Backdrop kind="press" />
       <div className="relative mx-auto max-w-7xl px-5 lg:px-10">
-        <SectionHeading index="05" tag="Read" title="Latest" em="news." />
+        <SectionHeading title={t.title} em={t.em} />
         {notices.length > 0 && (
           <section aria-labelledby="notices" className="mt-14 border-l-[3px] border-accent pl-5">
             <h3 id="notices" className="text-sm font-bold text-primary">Notices</h3>
@@ -30,7 +32,7 @@ export async function NewsSection() {
           </section>
         )}
         {!lead ? (
-          <p className="display mt-16 max-w-xl border-t border-foreground pt-8 text-[clamp(1.8rem,3.4vw,2.8rem)] leading-tight">News from the society will appear here.</p>
+          <p className="display mt-16 max-w-xl border-t border-foreground pt-8 text-[clamp(1.8rem,3.4vw,2.8rem)] leading-tight">{t.empty}</p>
         ) : (
           <div className="mt-16 grid gap-12 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
             <article className={rest.length ? "group" : "group lg:col-span-2 lg:grid lg:grid-cols-[1.5fr_1fr] lg:items-end lg:gap-16"}>

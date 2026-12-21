@@ -5,8 +5,10 @@ import { PAGE_IDS, pageFromHash, setPage, usePage, type PageId } from "./page-st
 
 /** Shows exactly one page at a time. Pages that are not on screen are not mounted, so nothing below the current
  *  page can be scrolled into: scrolling ends where the page ends. */
-export function Pager({ pages }: { pages: Record<PageId, ReactNode> }) {
-  const page = usePage();
+export function Pager({ pages, enabled }: { pages: Record<PageId, ReactNode>; enabled?: readonly PageId[] }) {
+  const asked = usePage();
+  // A page switched off in the website builder isn't shown, even from an old link: the visitor lands on Home.
+  const page: PageId = !enabled || enabled.includes(asked) ? asked : "home";
 
   // Re-read the address bar on mount (coming back to /home from another route keeps the right page).
   useEffect(() => { setPage(pageFromHash(window.location.hash)); }, []);

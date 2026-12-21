@@ -1,4 +1,4 @@
-import { BarChart3, CalendarDays, CalendarRange, ClipboardList, FileText, Gauge, HandHeart, History, Images, Inbox, KeyRound, Landmark, Megaphone, Newspaper, ReceiptText, Settings, Users, type LucideIcon } from "lucide-react";
+import { LayoutTemplate, BarChart3, CalendarDays, CalendarRange, ClipboardList, Gauge, HandHeart, History, Images, Inbox, KeyRound, Landmark, Megaphone, Newspaper, ReceiptText, Settings, Users, type LucideIcon } from "lucide-react";
 import type { Permission } from "./auth/permissions";
 
 /** One config drives the whole admin sidebar (TRD section 22.3). Items the person can't use are not rendered at all,
@@ -28,7 +28,7 @@ export const ADMIN_NAV: NavGroup[] = [
   ] },
   { label: "Insights", items: [{ href: "/admin/analytics", label: "Analytics", icon: BarChart3, permission: "analytics.view", built: true }] },
   { label: "Website", items: [
-    { href: "/admin/website", label: "Pages and theme", icon: FileText, permission: "content.edit", built: false },
+    { href: "/admin/website", label: "Website builder", icon: LayoutTemplate, permission: "content.edit", built: true },
     { href: "/admin/inbox", label: "Inbox", icon: Inbox, permission: "content.edit", built: false },
   ] },
   { label: "Settings", items: [

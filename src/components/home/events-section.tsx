@@ -6,22 +6,24 @@ import { Flock } from "../motion/flock";
 import { SectionHeading } from "../shared/section-heading";
 import { publishedContent } from "../../lib/content/public";
 import { day, mwk, toDate } from "../../lib/format";
+import type { SiteView } from "../../lib/site/public";
 
 const when = (iso: string) => toDate(iso).toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Blantyre" });
 
 /** Events: the next published event as a feature on the dark band, the three after it beside it.
  *  Everything comes from the admin console; with nothing published, the section says so plainly. */
-export async function EventsSection() {
+export async function EventsSection({ site }: { site: SiteView }) {
+  const t = site.doc.events;
   const { upcoming } = await publishedContent();
   const [featured, ...rest] = upcoming;
   return (
-    <section id="events" className="bg-surface py-24 lg:py-36">
+    <section id="events" data-builder="events" className="bg-surface py-24 lg:py-36">
       <Backdrop kind="calendar" />
       <div className="relative mx-auto max-w-7xl px-5 lg:px-10">
-        <SectionHeading index="04" tag="Compete" title="What is on" em="next." intro="Workshops, talks and the hackathon, as the executive confirms them." />
+        <SectionHeading title={t.title} em={t.em} intro={t.intro} />
         {!featured ? (
           <div className="mt-16 flex flex-col items-start gap-6 border-t border-foreground pt-8 sm:flex-row sm:items-end sm:justify-between">
-            <p className="display max-w-xl text-[clamp(1.8rem,3.4vw,2.8rem)] leading-tight">The next events are being planned.</p>
+            <p className="display max-w-xl text-[clamp(1.8rem,3.4vw,2.8rem)] leading-tight">{t.empty}</p>
             <Button asChild size="lg" variant="outline" className="cosiss-btn-motion rounded-none"><Link href="/calendar">See the calendar</Link></Button>
           </div>
         ) : (

@@ -188,7 +188,7 @@ export function SiteBuilder({ initial, status: initialStatus, media: initialMedi
   return (
     <div className="fixed inset-0 z-[70] flex flex-col bg-[#ebe9e3] text-foreground">
       {/* ===================== TOP BAR ===================== */}
-      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-black/40 bg-[#111214] px-3 text-white">
+      <header className="on-dark flex h-14 shrink-0 items-center gap-3 border-b border-black/40 bg-[#111214] px-3 text-white">
         <Link href="/admin/website" className="inline-flex h-9 items-center gap-2 rounded-md px-2.5 text-[13px] font-semibold text-white/75 hover:bg-white/10 hover:text-white">
           <ArrowLeft className="size-4" aria-hidden="true" /> Staff portal
         </Link>
@@ -222,7 +222,7 @@ export function SiteBuilder({ initial, status: initialStatus, media: initialMedi
 
       <div className="flex min-h-0 flex-1">
         {/* ===================== LEFT: PAGES, THEME, HISTORY ===================== */}
-        <nav aria-label="Builder" className="flex w-14 shrink-0 flex-col items-center gap-1 border-r border-black/10 bg-[#17191f] py-3">
+        <nav aria-label="Builder" className="on-dark flex w-14 shrink-0 flex-col items-center gap-1 border-r border-black/10 bg-[#17191f] py-3">
           {([["pages", Layers, "Pages"], ["theme", Palette, "Theme"], ["history", History, "Versions"]] as const).map(([p, Icon, label]) => (
             <button key={p} type="button" onClick={() => setPanel(p)} aria-pressed={panel === p}
               className={`flex w-12 flex-col items-center gap-1 rounded-md py-2 text-[10px] font-bold uppercase tracking-wide transition ${panel === p ? "bg-white/10 text-accent" : "text-white/55 hover:text-white"}`}>

@@ -42,7 +42,7 @@ export default async function MediaAdmin({ searchParams }: { searchParams: SP })
                   <form action={updateMediaAction.bind(null, m.id)} className="mt-3 space-y-2">
                     <label htmlFor={`alt-${m.id}`} className="block text-xs font-semibold">Description</label>
                     <input id={`alt-${m.id}`} name="alt" defaultValue={m.alt} className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm" />
-                    <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="gallery" defaultChecked={!!m.gallery} className="size-4 accent-[#d4a62a]" /> In the photo gallery</label>
+                    <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="gallery" defaultChecked={!!m.gallery} className="size-4 accent-[#a8e200]" /> In the photo gallery</label>
                     <label htmlFor={`cap-${m.id}`} className="sr-only">Gallery caption</label>
                     <input id={`cap-${m.id}`} name="caption" defaultValue={m.caption ?? ""} placeholder="Gallery caption (optional)" className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm" />
                     <button className={`${btn.outline} h-9 px-3`}>Save</button>

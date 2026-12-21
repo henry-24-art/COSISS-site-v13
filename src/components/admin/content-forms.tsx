@@ -51,7 +51,7 @@ export function ImagePicker({ name, label, media, current, state }: { name: stri
       <div className="flex gap-4 text-sm">
         {(["library", "upload"] as const).map((m) => (
           <label key={m} className="flex cursor-pointer items-center gap-2">
-            <input type="radio" name={`${name}Mode`} checked={mode === m} onChange={() => setMode(m)} className="accent-[#315caa]" />
+            <input type="radio" name={`${name}Mode`} checked={mode === m} onChange={() => setMode(m)} className="accent-[#1f398d]" />
             {m === "library" ? `From the library (${media.length})` : "Upload a new image"}
           </label>
         ))}
@@ -100,7 +100,7 @@ export function UploadForm({ action }: { action: Action }) {
       </Field>
       <div className="md:pt-7"><Submit pending={pending}>{pending ? "Uploading" : "Upload"}</Submit></div>
       <div className="grid gap-4 md:col-span-3 md:grid-cols-[auto_1fr] md:items-center">
-        <label className="flex items-center gap-3 text-sm font-semibold"><input type="checkbox" name="gallery" defaultChecked={state?.values?.gallery === "on"} className="size-5 accent-[#d4a62a]" /> Show in the photo gallery</label>
+        <label className="flex items-center gap-3 text-sm font-semibold"><input type="checkbox" name="gallery" defaultChecked={state?.values?.gallery === "on"} className="size-5 accent-[#a8e200]" /> Show in the photo gallery</label>
         <label className="sr-only" htmlFor="caption">Caption</label>
         <input id="caption" name="caption" placeholder="Caption for the gallery (optional)" className={input} defaultValue={state?.values?.caption} />
       </div>
@@ -167,7 +167,7 @@ export function EventForm({ action, media, event }: { action: Action; media: Med
         <Field name="priceNonMember" label="Non-member price (MWK)" hint="Leave empty if free." state={state}><input id="priceNonMember" name="priceNonMember" inputMode="numeric" className={input} defaultValue={v("priceNonMember")} {...inv(state, "priceNonMember")} /></Field>
       </div>
       <label className="flex items-center gap-3 text-sm font-semibold">
-        <input type="checkbox" name="membersOnly" defaultChecked={state?.values ? state.values.membersOnly === "on" : !!event?.membersOnly} className="size-5 accent-[#d4a62a]" />
+        <input type="checkbox" name="membersOnly" defaultChecked={state?.values ? state.values.membersOnly === "on" : !!event?.membersOnly} className="size-5 accent-[#a8e200]" />
         Members only
       </label>
       <ImagePicker name="banner" label="Banner image" media={media} current={event?.bannerId ?? null} state={state} />

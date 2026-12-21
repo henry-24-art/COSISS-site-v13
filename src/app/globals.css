@@ -4,7 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ---------- COSISS design tokens (light) ----------
-   Palette: royal blue #25468C, navy #0B1A3A, gold #D4A62A (accent only).
+   Palette: royal blue #25468C, navy #0B1A3A, gold #a8e200 (accent only).
    Components must use these variables, never raw hex values. */
 :root {
   --background: #ffffff;
@@ -13,15 +13,17 @@
   --foreground: #17191f;
   --muted-foreground: #62646b;
   --border: #e6e2d9;
-  --primary: #315caa;
+  --primary: #1f398d;
   --primary-foreground: #ffffff;
-  --accent: #d4a62a;
-  --accent-foreground: #17191f;
+  --accent: #a8e200;
+  --accent-foreground: #162842;
+  /* Lime as text on light backgrounds is too faint to read, so lime text there uses this darker green. */
+  --accent-ink: #4e7a00;
   --navy: #ffffff;
-  --band: #20232a;
+  --band: #162842;
   --band-foreground: #ffffff;
   --band-muted: #c5c7cd;
-  --ring: #315caa;
+  --ring: #1f398d;
   --input: #d5d1c8;
   --muted: #f7f6f2;
   --secondary: #f7f6f2;
@@ -34,7 +36,7 @@
   --glass-solid: #ffffff;
   --glass-border: rgb(23 25 31 / 0.12);
   /* editorial extension tokens */
-  --royal: #315caa;
+  --royal: #1f398d;
   --charcoal: #1c2030;
   --offwhite: #f7f6f2;
   --gold-soft: #f0dca0;
@@ -50,9 +52,9 @@
   --border: #3b414c;
   --primary: #8eafe8;
   --primary-foreground: #0a142e;
-  --accent: #d4a62a;
+  --accent: #a8e200;
   --accent-foreground: #17191f;
-  --ring: #d4a62a;
+  --ring: #a8e200;
   --input: #34497f;
   --muted: #0e1e42;
   --secondary: #12264f;
@@ -267,11 +269,11 @@ main#main { animation: cosiss-enter 700ms ease-out both; }
 :root {
   --background: #fffefa; --surface: #f5f3ed; --card: #ffffff;
   --foreground: #17191f; --muted-foreground: #62646b; --border: #e7e3da;
-  --primary: #315caa; --primary-foreground: #ffffff; --accent: #d6aa28;
-  --accent-foreground: #17191f; --navy: #fffefa; --band: #20232a;
-  --band-foreground: #fffefa; --band-muted: #c9cbd0; --ring: #315caa;
+  --primary: #1f398d; --primary-foreground: #ffffff; --accent: #a8e200;
+  --accent-foreground: #162842; --navy: #fffefa; --band: #162842;
+  --band-foreground: #fffefa; --band-muted: #c9cbd0; --ring: #1f398d;
   --muted: #f5f3ed; --secondary: #f5f3ed; --secondary-foreground: #17191f;
-  --offwhite: #fffefa; --royal: #315caa; --grid-line: rgb(23 25 31 / .075);
+  --offwhite: #fffefa; --royal: #1f398d; --grid-line: rgb(23 25 31 / .075);
 }
 html { scroll-padding-top: 5.5rem; }
 body { font-weight: 450; }
@@ -570,7 +572,7 @@ main#main > section:first-child { min-height: calc(100svh - 76px); }
   font-family: var(--font-mono); font-weight: 500; font-size: clamp(.95rem, 1.7vw, 1.25rem); letter-spacing: .02em; color: #a9c4f7;
   background: rgb(5 15 38 / .62); border: 1px solid rgb(143 175 232 / .4); border-radius: .55rem; padding: .45rem .95rem;
 }
-.tw-cmd span { color: #d4a62a; }
+.tw-cmd span { color: #a8e200; }
 .tw-title {
   font-family: var(--font-display); font-weight: 900; font-size: clamp(2.8rem, 10vw, 8.5rem); letter-spacing: -.045em; line-height: .95;
   text-shadow: 0 6px 44px rgb(5 15 38 / .7);
@@ -583,8 +585,8 @@ main#main > section:first-child { min-height: calc(100svh - 76px); }
 .tw-words { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 1rem clamp(.9rem, 2.2vw, 2rem); margin-top: .6rem; }
 .tw-word { display: flex; flex-direction: column; align-items: center; gap: .55rem; }
 .tw-sym {
-  display: grid; place-items: center; width: clamp(2.9rem, 5.2vw, 3.8rem); aspect-ratio: 1; border-radius: 999px; color: #d4a62a;
-  background: rgb(5 15 38 / .7); border: 2px solid #d4a62a; box-shadow: 0 0 0 5px rgb(212 166 42 / .14), 0 10px 30px rgb(5 15 38 / .5);
+  display: grid; place-items: center; width: clamp(2.9rem, 5.2vw, 3.8rem); aspect-ratio: 1; border-radius: 999px; color: #a8e200;
+  background: rgb(5 15 38 / .7); border: 2px solid #a8e200; box-shadow: 0 0 0 5px rgb(212 166 42 / .14), 0 10px 30px rgb(5 15 38 / .5);
 }
 .tw-sym svg { width: 52%; height: 52%; }
 .tw-name { font-family: var(--font-display); font-weight: 600; font-size: clamp(1rem, 2vw, 1.4rem); color: rgb(255 255 255 / .88); text-shadow: 0 2px 14px rgb(5 15 38 / .8); }
@@ -640,13 +642,13 @@ main#main > section:first-child { min-height: calc(100svh - 76px); }
   .float-sym span { animation: none; opacity: .1; }
 }
 
-/* Sign-in page: white and gold */
+/* Sign-in page: white with a mist of navy and lime (brand colour guide) */
 .auth-bg {
   background:
-    radial-gradient(60% 50% at 15% 10%, rgb(255 228 140 / .55), transparent 70%),
-    radial-gradient(55% 55% at 90% 90%, rgb(232 190 80 / .38), transparent 70%),
-    radial-gradient(40% 40% at 85% 8%, rgb(255 246 214 / .9), transparent 70%),
-    #fffdf6;
+    radial-gradient(60% 50% at 15% 10%, rgb(168 226 0 / .16), transparent 70%),
+    radial-gradient(55% 55% at 90% 90%, rgb(31 57 141 / .12), transparent 70%),
+    radial-gradient(40% 40% at 85% 8%, rgb(242 245 255 / .9), transparent 70%),
+    #fbfcff;
 }
 @keyframes sym-float-gold { 0% { opacity: 0; transform: translate3d(0, 24px, 0) rotate(0deg); } 20% { opacity: .38; } 80% { opacity: .3; } 100% { opacity: 0; transform: translate3d(var(--dx), -100px, 0) rotate(var(--rot)); } }
 .auth-bg .float-sym span { animation-name: sym-float-gold; }
@@ -697,3 +699,6 @@ main#main > section:first-child { min-height: calc(100svh - 76px); }
 }
 .builder-outline[data-kind="hover"] > span { opacity: .85; }
 .builder-preview .intro-cover { display: none; }
+
+/* Lime text on light surfaces reads in the darker brand green; on dark bands it stays lime. */
+.text-accent:not(.on-dark, .on-dark *) { color: var(--accent-ink, var(--accent)); }

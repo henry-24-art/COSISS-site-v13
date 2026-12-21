@@ -84,7 +84,7 @@ export function WaveTransition() {
       ctx.clearRect(0, 0, W, H);
 
       const layers = [
-        { off: 0, col: "#d4a62a" },
+        { off: 0, col: "#a8e200" },
         { off: 16, col: "#e9edf8" },
         { off: 30, col: "#4f7fd6" },
         { off: 54, col: "#1f4496" },

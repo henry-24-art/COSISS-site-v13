@@ -27,7 +27,7 @@ const COLORS = {
   blue: "#25468c",
   blueDeep: "#10316b",
   white: "#f4f6fb",
-  gold: "#d4a62a",
+  gold: "#a8e200", // lime since the recolour (the key keeps its old name)
   plate: "#ffffff",
 };
 
@@ -174,9 +174,9 @@ function StudentScene({ clock }: { clock: () => number }) {
 
           <g transform={`translate(0 ${y})`}>
             {/* hoodie */}
-            <path d="M-44 394 L-40 315 C-36 288 -20 280 0 280 C20 280 36 288 40 315 L44 394 Z" fill="#2f5aa8" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+            <path d="M-44 394 L-40 315 C-36 288 -20 280 0 280 C20 280 36 288 40 315 L44 394 Z" fill={COLORS.gold} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
             <path d="M-17 283 Q0 304 17 283 M-8 296 V320 M8 296 V320" fill="none" stroke={COLORS.white} strokeWidth={3.5} strokeLinecap="round" />
-            <text x={0} y={352} textAnchor="middle" fontFamily={MONO} fontSize={20} fontWeight={700} fill={COLORS.gold}>{"</>"}</text>
+            <text x={0} y={352} textAnchor="middle" fontFamily={MONO} fontSize={17} fontWeight={800} fill={COLORS.navy}>COSISS</text>
 
             {/* head */}
             <g transform={`rotate(${walking ? swing * 2 : wave * 6 - (wonder ? 5 : 0)} 0 278)`}>
@@ -204,8 +204,8 @@ function StudentScene({ clock }: { clock: () => number }) {
             </g>
 
             {/* arms */}
-            <Limb d={`M-33 303 L${leftElbow[0]} ${leftElbow[1]} L${left[0]} ${left[1]}`} color="#2f5aa8" width={17} />
-            <Limb d={`M33 303 L${rightElbow[0]} ${rightElbow[1]} L${right[0]} ${right[1]}`} color="#2f5aa8" width={17} />
+            <Limb d={`M-33 303 L${leftElbow[0]} ${leftElbow[1]} L${left[0]} ${left[1]}`} color={COLORS.gold} width={17} />
+            <Limb d={`M33 303 L${rightElbow[0]} ${rightElbow[1]} L${right[0]} ${right[1]}`} color={COLORS.gold} width={17} />
             <circle cx={left[0]} cy={left[1]} r={11} fill={SKIN} stroke={INK} strokeWidth={3.5} />
             <circle cx={right[0]} cy={right[1]} r={11} fill={SKIN} stroke={INK} strokeWidth={3.5} />
           </g>
@@ -220,7 +220,7 @@ function StudentScene({ clock }: { clock: () => number }) {
         {/* ---------- desk and laptop (in front of the student) ---------- */}
         <g opacity={deskIn} transform={`translate(0 ${(1 - deskIn) * 30})`}>
           <path d={`M204 424 V${FLOOR} M396 424 V${FLOOR}`} stroke={INK} strokeWidth={13} strokeLinecap="round" />
-          <rect x={172} y={408} width={256} height={20} rx={8} fill="#c98b4a" stroke={INK} strokeWidth={4} />
+          <rect x={172} y={408} width={256} height={20} rx={8} fill={COLORS.gold} stroke={INK} strokeWidth={4} />
           {/* screen glow on the student while typing */}
           <ellipse cx={300} cy={358} rx={80} ry={30} fill="#7fb2ff" opacity={smooth(STORY.type, STORY.word, t) * (0.2 + Math.sin(t * 9) * 0.04)} />
           <path d="M248 406 L254 354 Q255 348 261 348 H339 Q345 348 346 354 L352 406 Z" fill="#dfe6f5" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
@@ -623,7 +623,7 @@ export default function CosissIntro({ onEnter, autoAdvanceMs, oncePerVisit }: Co
       <div className="absolute bottom-6 left-1/2 z-[25] -translate-x-1/2"
         style={{ ...reveal, transitionDelay: "0s", transitionDuration: ".3s", ...(launching ? { opacity: 0, transitionDelay: "0s", transitionDuration: ".25s" } : {}), pointerEvents: building || reduced ? "auto" : "none" }}>
         <button type="button" onClick={handleClick} disabled={launching || !(building || reduced)}
-          className="cs-cta group inline-flex h-14 items-center gap-3 whitespace-nowrap rounded-full border-2 border-[#d4a62a] bg-[#25468c] hover:bg-[#1b3a78] px-10 text-lg font-bold text-white transition-all duration-200 hover:-translate-y-1 hover:scale-105 active:scale-95 disabled:opacity-60">
+          className="cs-cta group inline-flex h-14 items-center gap-3 whitespace-nowrap rounded-full border-2 border-[#a8e200] bg-[#25468c] hover:bg-[#1b3a78] px-10 text-lg font-bold text-white transition-all duration-200 hover:-translate-y-1 hover:scale-105 active:scale-95 disabled:opacity-60">
           Explore CoSISS
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="transition-transform group-hover:translate-x-1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </button>
@@ -648,7 +648,7 @@ export default function CosissIntro({ onEnter, autoAdvanceMs, oncePerVisit }: Co
         onClick={handleClick}
         disabled={launching || !(building || reduced)}
         aria-label="Enter CoSISS"
-        className={`relative block h-full w-full cursor-pointer disabled:cursor-default rounded-3xl outline-none ${launching ? "cs-throw" : ""} focus-visible:ring-4 focus-visible:ring-[#d4a62a]/70`}
+        className={`relative block h-full w-full cursor-pointer disabled:cursor-default rounded-3xl outline-none ${launching ? "cs-throw" : ""} focus-visible:ring-4 focus-visible:ring-[#a8e200]/70`}
       >
         {/* This wrapper is what tilts in 3D towards the cursor */}
         <span
@@ -667,7 +667,7 @@ export default function CosissIntro({ onEnter, autoAdvanceMs, oncePerVisit }: Co
               {/* Soft blue-to-gold glow behind the logo */}
               <radialGradient id="cs-halo" cx="50%" cy="50%" r="50%">
                 <stop offset="0%" stopColor="#1c4fa0" stopOpacity="0.55" />
-                <stop offset="60%" stopColor="#d4a62a" stopOpacity="0.12" />
+                <stop offset="60%" stopColor="#a8e200" stopOpacity="0.12" />
                 <stop offset="100%" stopColor="#1c4fa0" stopOpacity="0" />
               </radialGradient>
               {/* Invisible arc the society name is written along. The bottom 90 degrees stay free for the CoSISS wordmark. */}

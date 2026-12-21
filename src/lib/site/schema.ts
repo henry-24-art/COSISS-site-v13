@@ -38,10 +38,11 @@ export const ICONS = ["BookOpen", "Briefcase", "Lightbulb", "Trophy", "Users", "
 
 export const THEMES = {
   // sheen: the light sweeping across emphasised words, [edge, middle, peak], on light pages and on dark bands.
-  classic: { label: "Classic", note: "MUBAS blue with gold", primary: "#315caa", accent: "#d4a62a", band: "#20232a", darkPrimary: "#8eafe8", sheen: ["#25468c", "#3a6fd0", "#7fb0ff"], sheenDark: ["#8eafe8", "#cfe0ff", "#ffffff"] },
-  signal: { label: "Signal", note: "Black and signal yellow, from the brand direction", primary: "#17191f", accent: "#f5c400", band: "#111214", darkPrimary: "#f5c400", sheen: ["#17191f", "#3a3d45", "#a88600"], sheenDark: ["#f5c400", "#ffe27a", "#ffffff"] },
-  forest: { label: "Forest", note: "Deep green with amber", primary: "#1f6b4f", accent: "#e0a526", band: "#13231c", darkPrimary: "#7fd1ad", sheen: ["#154a37", "#1f6b4f", "#4fb38a"], sheenDark: ["#7fd1ad", "#c8f0dc", "#ffffff"] },
-  ember: { label: "Ember", note: "Ink with a warm red", primary: "#b23a2b", accent: "#f0a43a", band: "#1d1716", darkPrimary: "#f08a7c", sheen: ["#8a2a1e", "#b23a2b", "#e66a55"], sheenDark: ["#f08a7c", "#ffd0c8", "#ffffff"] },
+  classic: { label: "CoSISS", note: "Navy and lime, from the brand colour guide", primary: "#1f398d", accent: "#a8e200", accentInk: "#4e7a00", band: "#162842", darkPrimary: "#8eafe8", sheen: ["#1f398d", "#3a6fd0", "#7fb0ff"], sheenDark: ["#8eafe8", "#cfe0ff", "#ffffff"] },
+  gold: { label: "Blue and gold", note: "The colours before the recolour", primary: "#315caa", accent: "#d4a62a", accentInk: "#8a6a10", band: "#20232a", darkPrimary: "#8eafe8", sheen: ["#25468c", "#3a6fd0", "#7fb0ff"], sheenDark: ["#8eafe8", "#cfe0ff", "#ffffff"] },
+  signal: { label: "Signal", note: "Black and signal yellow", primary: "#17191f", accent: "#f5c400", accentInk: "#8a6d00", band: "#111214", darkPrimary: "#f5c400", sheen: ["#17191f", "#3a3d45", "#a88600"], sheenDark: ["#f5c400", "#ffe27a", "#ffffff"] },
+  forest: { label: "Forest", note: "Deep green with amber", primary: "#1f6b4f", accent: "#e0a526", accentInk: "#8a5f00", band: "#13231c", darkPrimary: "#7fd1ad", sheen: ["#154a37", "#1f6b4f", "#4fb38a"], sheenDark: ["#7fd1ad", "#c8f0dc", "#ffffff"] },
+  ember: { label: "Ember", note: "Ink with a warm red", primary: "#b23a2b", accent: "#f0a43a", accentInk: "#9a5a00", band: "#1d1716", darkPrimary: "#f08a7c", sheen: ["#8a2a1e", "#b23a2b", "#e66a55"], sheenDark: ["#f08a7c", "#ffd0c8", "#ffffff"] },
 } as const;
 export type ThemeId = keyof typeof THEMES;
 
@@ -209,6 +210,6 @@ export function themeCss(id: ThemeId) {
   const t = THEMES[id];
   if (!t || id === "classic") return "";
   const sheen = ([a, b, c]: readonly string[]) => `linear-gradient(100deg, ${a} 0%, ${b} 38%, ${c} 50%, ${b} 62%, ${a} 100%)`;
-  return `:root:root{--primary:${t.primary};--ring:${t.primary};--royal:${t.primary};--accent:${t.accent};--band:${t.band};--sheen:${sheen(t.sheen)};--sheen-dark:${sheen(t.sheenDark)}}` +
+  return `:root:root{--primary:${t.primary};--ring:${t.primary};--royal:${t.primary};--accent:${t.accent};--accent-ink:${t.accentInk};--accent-foreground:${id === "gold" || id === "signal" ? "#17191f" : "#162842"};--band:${t.band};--sheen:${sheen(t.sheen)};--sheen-dark:${sheen(t.sheenDark)}}` +
     `.dark.dark{--primary:${t.darkPrimary};--ring:${t.darkPrimary};--accent:${t.accent}}`;
 }
